@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Finance Academy</title>
+<style>
+body{margin:0;font:16px Arial;background:#f3f6fa;color:#172033}
+header{background:#102a43;color:white;padding:25px;text-align:center}
+main{max-width:950px;margin:25px auto;padding:0 16px}
+.card{background:white;padding:22px;margin:15px 0;border-radius:14px;box-shadow:0 3px 12px #0001}
+button{padding:10px 15px;border:0;border-radius:8px;background:#1976d2;color:white;cursor:pointer;margin:5px 0}
+button:hover{background:#125ca1}
+.hidden{display:none}.formula{background:#eef6ff;padding:15px;border-left:4px solid #1976d2}
+textarea{width:100%;height:120px;padding:10px}
+.option{display:block;margin:10px 0}
+</style>
+</head>
+<body>
+<header>
+<h1>Finance Academy</h1>
+<p>Học tài chính từ nền tảng đến quản lý danh mục</p>
+</header>
+
+<main>
+<section id="courses">
+<h2>Danh sách bài học</h2>
+<div id="list"></div>
+</section>
+
+<section id="lesson" class="hidden">
+<button onclick="back()">← Quay lại</button>
+<div class="card">
+<h2 id="title"></h2>
+<div id="content"></div>
+<hr>
+<h3>Quiz kiểm tra</h3>
+<p id="question"></p>
+<div id="answers"></div>
+<button onclick="check()">Nộp đáp án</button>
+<p id="result"></p>
+<h3>Ghi chú cá nhân</h3>
+<textarea id="notes" placeholder="Viết điều bạn muốn ghi nhớ..."></textarea>
+<br>
+<button onclick="saveNote()">Lưu ghi chú</button>
+</div>
+</section>
+</main>
+
+<script>
+const lessons=[
+{
+t:"Giá trị thời gian của tiền",
+c:`<p>Một khoản tiền hôm nay thường có giá trị hơn cùng khoản tiền trong tương lai vì nó có thể được đầu tư để tạo ra lợi nhuận.</p>
+<div class="formula"><b>FV = PV × (1 + r)<sup>n</sup></b><br>
+FV: giá trị tương lai; PV: giá trị hiện tại; r: tỷ suất sinh lợi; n: số kỳ.</div>
+<p><b>Ví dụ:</b> 10 triệu đồng đầu tư với lợi suất 8% mỗi năm trong 3 năm sẽ có giá trị tương lai là khoảng 12,6 triệu đồng.</p>`,
+q:"Nếu đầu tư 100 triệu đồng với lợi suất 10% mỗi năm trong 2 năm, giá trị tương lai gần bằng bao nhiêu?",
+a:["110 triệu","120 triệu","121 triệu"],correct:2
+},
+{
+t:"Đọc báo cáo tài chính",
+c:`<p>Ba báo cáo quan trọng gồm:</p>
+<ul><li><b>Bảng cân đối kế toán:</b> tài sản, nợ phải trả và vốn chủ sở hữu.</li>
+<li><b>Báo cáo kết quả kinh doanh:</b> doanh thu, chi phí và lợi nhuận.</li>
+<li><b>Báo cáo lưu chuyển tiền tệ:</b> dòng tiền vào và ra.</li></ul>
+<div class="formula"><b>Tài sản = Nợ phải trả + Vốn chủ sở hữu</b></div>`,
+q:"Báo cáo nào cho biết lượng tiền thực tế doanh nghiệp thu và chi?",
+a:["Bảng cân đối kế toán","Báo cáo kết quả kinh doanh","Báo cáo lưu chuyển tiền tệ"],correct:2
+},
+{
+t:"Asset allocation",
+c:`<p>Asset allocation là quá trình phân bổ vốn giữa cổ phiếu, trái phiếu, tiền mặt và các tài sản khác.</p>
+<p>Phân bổ tài sản cần dựa trên mục tiêu, thời hạn đầu tư, khả năng chịu rủi ro và nhu cầu thanh khoản.</p>
+<div class="formula"><b>Lợi nhuận kỳ vọng = Σ (Tỷ trọng × Lợi nhuận kỳ vọng)</b></div>`,
+q:"Yếu tố nào không nên bị bỏ qua khi xây dựng danh mục?",
+a:["Khẩu vị rủi ro","Thời hạn đầu tư","Màu sắc biểu đồ"],correct:2
+}];
+
+let current=0,done=JSON.parse(localStorage.done||"[]");
+
+function render(){
+ list.innerHTML=lessons.map((x,i)=>`<div class="card">
+<h3>${i+1}. ${x.t}</h3><button onclick="openLesson(${i})">
+${done.includes(i)?"Đã hoàn thành":"Bắt đầu học"}</button></div>`).join("");
+}
+function openLesson(i){
+ current=i;courses.classList.add("hidden");lesson.classList.remove("hidden");
+ title.textContent=lessons[i].t;content.innerHTML=lessons[i].c;
+ question.textContent=lessons[i].q;
+ answers.innerHTML=lessons[i].a.map((x,j)=>`<label class="option">
+<input type="radio" name="answer" value="${j}"> ${x}</label>`).join("");
+ result.textContent="";notes.value=localStorage["note"+i]||"";
+}
+function check(){
+ let x=document.querySelector("input[name=answer]:checked");
+ if(!x){result.textContent="Hãy chọn một đáp án.";return}
+ if(+x.value===lessons[current].correct){
+  result.textContent="Chính xác!";result.style.color="green";
+  if(!done.includes(current)){done.push(current);localStorage.done=JSON.stringify(done)}
+ }else{result.textContent="Chưa đúng, hãy xem lại bài học.";result.style.color="red"}
+ render();
+}
+function saveNote(){
+ localStorage["note"+current]=notes.value;alert("Đã lưu ghi chú.");
+}
+function back(){lesson.classList.add("hidden");courses.classList.remove("hidden");render()}
+render();
+</script>
+</body>
+</html>
