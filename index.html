@@ -1,0 +1,674 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Finance Learning OS — Editorial Mastery</title>
+<style>
+:root{
+  --bg:#f5f7fa;
+  --surface:#ffffff;
+  --surface-2:#f9fafb;
+  --text:#0b1324;
+  --muted:#526071;
+  --border:#e2e8f0;
+  --ink-bar:linear-gradient(120deg,#0f172a 0%,#1d4ed8 55%,#0f766e 100%);
+  --accent:#1d4ed8;
+  --accent-2:#0f766e;
+  --accent-soft:#eff6ff;
+  --ok:#047857;
+  --bad:#b91c1c;
+  --warn:#b45309;
+  --radius:16px;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 10px 26px rgba(15,23,42,.05);
+}
+
+/* Automatic Seasonal Themes (bright, balanced) */
+body[data-season="christmas"]{
+  --bg:#f7faf8;--border:#dce7e1;
+  --ink-bar:linear-gradient(120deg,#991b1b 0%,#dc2626 45%,#15803d 100%);
+  --accent:#b91c1c;--accent-2:#15803d;--accent-soft:#fef2f2;
+}
+body[data-season="tet"]{
+  --bg:#fffaf5;--border:#f3dcd0;
+  --ink-bar:linear-gradient(120deg,#7f1d1d 0%,#dc2626 55%,#d97706 100%);
+  --accent:#b91c1c;--accent-2:#d97706;--accent-soft:#fff7ed;
+}
+body[data-season="spring"]{
+  --bg:#f5fbf8;--border:#d4ece2;
+  --ink-bar:linear-gradient(120deg,#0f766e 0%,#059669 55%,#db2777 100%);
+  --accent:#0f766e;--accent-2:#db2777;--accent-soft:#f0fdfa;
+}
+body[data-season="summer"]{
+  --bg:#f3f9ff;--border:#d2e6f7;
+  --ink-bar:linear-gradient(120deg,#0369a1 0%,#0284c7 58%,#d97706 100%);
+  --accent:#0369a1;--accent-2:#d97706;--accent-soft:#f0f9ff;
+}
+body[data-season="autumn"]{
+  --bg:#fcf8f4;--border:#ead8c6;
+  --ink-bar:linear-gradient(120deg,#7c2d12 0%,#c2410c 58%,#b45309 100%);
+  --accent:#c2410c;--accent-2:#b45309;--accent-soft:#fff7ed;
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font:15px/1.65 "Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  background:var(--bg);color:var(--text);overflow-x:hidden;
+}
+
+#ambient-layer{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.falling-svg{position:absolute;top:-64px;opacity:.75;animation:fallDrift linear infinite}
+@keyframes fallDrift{
+  0%{transform:translate3d(0,-64px,0) rotate(0deg)}
+  50%{transform:translate3d(24px,52vh,0) rotate(10deg)}
+  100%{transform:translate3d(-16px,112vh,0) rotate(-10deg)}
+}
+
+.app{position:relative;z-index:1;display:flex;min-height:100vh}
+aside{
+  width:274px;flex:0 0 274px;background:var(--surface);border-right:1px solid var(--border);
+  padding:20px 14px;position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;gap:14px;
+}
+.brand{background:var(--ink-bar);color:#fff;border-radius:14px;padding:14px;display:flex;gap:11px;align-items:center}
+.brand-mark{width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-weight:800}
+.brand h1{margin:0;font-size:15.5px;letter-spacing:-.01em}
+.brand small{display:block;opacity:.88;font-size:11.5px}
+
+.nav-group-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:8px 10px 4px}
+.nav button{
+  width:100%;text-align:left;border:0;background:transparent;color:var(--muted);
+  padding:9px 12px;border-radius:10px;cursor:pointer;font-size:14px;font-weight:600;
+  display:flex;justify-content:space-between;align-items:center;transition:.14s;
+}
+.nav button:hover{background:var(--accent-soft);color:var(--text)}
+.nav button.active{background:var(--accent-soft);color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
+
+.side-progress{margin-top:auto;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:12px;font-size:12.5px}
+.bar{height:7px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin:7px 0}
+.bar > i{display:block;height:100%;background:var(--ink-bar);width:0;transition:width .3s}
+
+main{flex:1;min-width:0;padding:24px 28px 64px;max-width:1180px;margin:0 auto}
+
+.hero{
+  background:var(--ink-bar);color:#fff;border-radius:20px;padding:22px 24px;
+  display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;
+  box-shadow:var(--shadow);margin-bottom:22px;
+}
+.hero-kicker{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.28);padding:4px 11px;border-radius:999px;font-size:12px;font-weight:700}
+.hero h2{margin:8px 0 4px;font-size:22px;letter-spacing:-.02em}
+.hero p{margin:0;opacity:.92;font-size:14px;max-width:640px}
+.hero-art{display:flex;align-items:flex-end;gap:10px}
+
+.grid{display:grid;gap:16px}
+.grid-2{grid-template-columns:repeat(auto-fit,minmax(310px,1fr))}
+.grid-3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.grid-4{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+.card h2,.card h3,.card h4{margin:0 0 8px;letter-spacing:-.01em}
+.muted{color:var(--muted);font-size:13.8px}
+.kpi{font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:700;background:var(--accent-soft);color:var(--accent)}
+.pill.ok{background:#d1fae5;color:var(--ok)}
+.hidden{display:none!important}
+
+.btn{border:0;border-radius:10px;padding:9px 14px;font:inherit;font-size:13.8px;font-weight:600;cursor:pointer;background:var(--accent);color:#fff;transition:.14s}
+.btn:hover{filter:brightness(.95)}
+.btn.outline{background:var(--surface);color:var(--text);border:1px solid var(--border)}
+.btn.ghost{background:var(--accent-soft);color:var(--accent)}
+.btn.ok{background:var(--ok)}
+.btn.danger{background:var(--bad)}
+
+input,select,textarea{font:inherit;border:1px solid var(--border);border-radius:10px;padding:9px 12px;background:#fff;color:var(--text)}
+textarea{width:100%;min-height:105px;resize:vertical}
+
+.note-warn{background:#fffbeb;border:1px solid #fde68a;color:#78350f;padding:12px 15px;border-radius:12px;font-size:13.8px;margin-bottom:18px}
+
+/* Hard Knocks Case Cards */
+.hook{font-size:16.5px;font-weight:700;line-height:1.45;margin:6px 0 10px}
+.tradeoff{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.tradeoff > div{background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:11px}
+.tradeoff small{display:block;font-weight:700;text-transform:uppercase;font-size:11px;margin-bottom:4px}
+.tradeoff .upside small{color:var(--ok)}
+.tradeoff .scar small{color:var(--bad)}
+
+/* Lesson Tabs & Visual Formulas */
+.tabs{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 16px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.tab{border:1px solid var(--border);background:var(--surface-2);color:var(--text);padding:6px 12px;border-radius:999px;font-size:13px;font-weight:600;cursor:pointer}
+.tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.formula-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:12px 0}
+.fcard{background:var(--surface-2);border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:12px;padding:13px}
+.feq{font-family:"Cambria Math",Georgia,serif;font-size:18px;font-weight:700;margin:6px 0;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.frac{display:inline-flex;flex-direction:column;align-items:center;font-size:13.5px;line-height:1.15}
+.frac > span:first-child{border-bottom:1.5px solid var(--text);padding:0 5px 2px}
+.frac > span:last-child{padding:2px 5px 0}
+
+.mm{background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:16px;text-align:center}
+.mm-root{display:inline-block;background:var(--ink-bar);color:#fff;padding:7px 16px;border-radius:999px;font-weight:700}
+.mm-stem{width:2px;height:16px;background:var(--accent);margin:0 auto}
+.mm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;border-top:2px solid var(--accent);padding-top:10px}
+.mm-box{background:#fff;border:1px solid var(--border);border-radius:11px;padding:10px;text-align:left}
+
+/* Quizlet-style Study Modes */
+.mode-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.flash-stage{
+  min-height:210px;border:1px solid var(--border);border-radius:16px;padding:24px;
+  display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;
+  cursor:pointer;background:linear-gradient(150deg,#fff 0%,var(--accent-soft) 100%);
+}
+.match-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.match-tile{
+  border:1.5px solid var(--border);background:#fff;border-radius:12px;padding:12px;
+  text-align:left;cursor:pointer;font-size:13.8px;font-weight:600;transition:.12s;
+}
+.match-tile.selected{border-color:var(--accent);background:var(--accent-soft)}
+.match-tile.matched{border-color:var(--ok);background:#ecfdf5;color:var(--ok);cursor:default}
+.match-tile.wrong{border-color:var(--bad);background:#fef2f2}
+
+.option{display:flex;gap:8px;align-items:flex-start;margin:8px 0;padding:10px 12px;border:1px solid var(--border);border-radius:10px;cursor:pointer;background:var(--surface-2)}
+.msg{margin-top:8px;font-weight:600}.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+.link-chip{display:inline-flex;align-items:center;gap:6px;text-decoration:none;padding:8px 12px;border-radius:10px;border:1px solid var(--border);background:#fff;color:var(--text);font-size:13.5px;font-weight:600}
+.link-chip:hover{border-color:var(--accent);color:var(--accent)}
+
+/* ELI5 Modal */
+#backdrop{position:fixed;inset:0;background:rgba(11,19,36,.5);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
+#modal{width:100%;max-width:560px;background:#fff;border:1px solid var(--border);border-radius:18px;padding:22px;box-shadow:0 24px 60px rgba(11,19,36,.25)}
+.story{background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:14px;margin-top:12px;color:#451a03}
+
+.mobile-toggle{display:none}
+@media (max-width:880px){
+  .app{flex-direction:column}
+  aside{position:static;width:100%;height:auto;flex:none;border-right:0;border-bottom:1px solid var(--border)}
+  .mobile-toggle{display:inline-flex}
+  main{padding:16px 14px 54px}
+  .tradeoff{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div id="ambient-layer" aria-hidden="true"></div>
+
+<div class="app">
+  <aside id="sidebar">
+    <div class="brand">
+      <div class="brand-mark">FL</div>
+      <div>
+        <h1>Finance Learning OS</h1>
+        <small>Editorial • Multi-Year Track</small>
+      </div>
+    </div>
+
+    <nav class="nav" id="nav">
+      <div class="nav-group-label">Learn</div>
+      <button data-view="dashboard" class="active">Dashboard & Roadmap</button>
+      <button data-view="courses">Curriculum (7 Modules)</button>
+      <button data-view="cases">Hard Knocks Case Lab</button>
+
+      <div class="nav-group-label">Practice</div>
+      <button data-view="study">Study Modes (Quizlet-Style)</button>
+      <button data-view="sandbox">Quant Sandbox</button>
+      <button data-view="projects">Applied Projects (7)</button>
+
+      <div class="nav-group-label">Reference</div>
+      <button data-view="glossary">Glossary</button>
+      <button data-view="progress">Progress</button>
+      <button data-view="sources">Sources</button>
+    </nav>
+
+    <div class="side-progress">
+      <div style="display:flex;justify-content:space-between"><strong>Mastery</strong><span id="sidePct">0%</span></div>
+      <div class="bar"><i id="sideBar"></i></div>
+      <div id="sideStats" class="muted">0/7 modules • 0/7 projects</div>
+    </div>
+  </aside>
+
+  <main>
+    <section class="hero">
+      <div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <button class="btn outline mobile-toggle" id="menuBtn">☰ Menu</button>
+          <span class="hero-kicker" id="seasonBadge">Auto Season</span>
+        </div>
+        <h2 id="seasonTitle">Finance Learning OS</h2>
+        <p id="seasonSub">Synced automatically to your system date.</p>
+      </div>
+      <div class="hero-art" id="seasonArt"></div>
+    </section>
+
+    <!-- DASHBOARD -->
+    <section id="view-dashboard" class="view">
+      <div class="note-warn">
+        <strong>Reality Check:</strong> Moving from zero to institutional readiness in banking, asset management, or endowment stewardship typically takes <strong>3–7 years</strong>. This OS organizes the curriculum and drills—it does not replace university rigor, internships, or live capital accountability.
+      </div>
+      <div class="grid grid-4" style="margin-bottom:18px">
+        <div class="card"><div class="muted">Modules Mastered</div><div class="kpi" id="kpiMod">0 / 7</div></div>
+        <div class="card"><div class="muted">Projects Done</div><div class="kpi" id="kpiProj">0 / 7</div></div>
+        <div class="card"><div class="muted">Avg. Test Score</div><div class="kpi" id="kpiScore">—</div></div>
+        <div class="card"><div class="muted">Best Match Time</div><div class="kpi" id="kpiMatch">—</div></div>
+      </div>
+      <div class="card">
+        <h2>5-Year Mastery Roadmap</h2>
+        <div class="grid grid-2" id="roadmapGrid" style="margin-top:12px"></div>
+      </div>
+    </section>
+
+    <!-- COURSES -->
+    <section id="view-courses" class="view hidden">
+      <div class="card" style="margin-bottom:16px">
+        <h2>Curriculum Modules</h2>
+        <select id="stageFilter">
+          <option value="all">All Years (Year 1–4)</option>
+          <option value="1">Year 1: Foundations</option>
+          <option value="2">Year 2: Markets & Banking</option>
+          <option value="3">Year 3: Valuation & Portfolio</option>
+          <option value="4">Year 4: Risk & Wealth</option>
+        </select>
+      </div>
+      <div class="grid grid-2" id="coursesList"></div>
+    </section>
+
+    <!-- LESSON -->
+    <section id="view-lesson" class="view hidden">
+      <button class="btn outline" id="backCourses" style="margin-bottom:14px">← Back to Curriculum</button>
+      <div class="card" id="lessonBox"></div>
+    </section>
+
+    <!-- HARD KNOCKS CASE LAB -->
+    <section id="view-cases" class="view hidden">
+      <div class="card" style="margin-bottom:16px">
+        <h2>Hard Knocks Case Lab</h2>
+        <p class="muted">Field-style prompts focused on real-world trade-offs, incentives, and scar tissue—not textbook trivia.</p>
+      </div>
+      <div class="grid grid-2" id="casesList"></div>
+    </section>
+
+    <!-- QUIZLET-STYLE STUDY MODES -->
+    <section id="view-study" class="view hidden">
+      <div class="card" style="margin-bottom:16px">
+        <h2>Study Modes</h2>
+        <div class="mode-bar">
+          <button class="btn" data-mode="flash">Flashcards</button>
+          <button class="btn outline" data-mode="learn">Learn (Adaptive)</button>
+          <button class="btn outline" data-mode="match">Match Game</button>
+          <button class="btn outline" data-mode="test">Timed Test</button>
+        </div>
+      </div>
+
+      <div id="mode-flash" class="card">
+        <div class="flash-stage" id="fcCard">
+          <span class="pill" id="fcTag">TVM</span>
+          <h3 id="fcFront" style="margin-top:12px"></h3>
+          <p id="fcBack" class="muted hidden"></p>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:12px">
+          <button class="btn outline" id="fcPrev">← Prev</button>
+          <button class="btn ghost" id="fcFlip">Flip</button>
+          <button class="btn outline" id="fcNext">Next →</button>
+        </div>
+      </div>
+
+      <div id="mode-learn" class="card hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <h3>Learn Mode</h3>
+          <span class="pill" id="learnStreak">Streak: 0</span>
+        </div>
+        <p id="learnPrompt" class="hook"></p>
+        <div id="learnChoices"></div>
+        <div class="msg" id="learnMsg"></div>
+      </div>
+
+      <div id="mode-match" class="card hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <div>
+            <h3>Match Mode</h3>
+            <p class="muted" style="margin:0">Pair each concept with its concise rule as fast as you can.</p>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <span class="pill" id="matchTimer">0.0s</span>
+            <button class="btn outline" id="matchRestart">Restart</button>
+          </div>
+        </div>
+        <div class="match-grid" id="matchBoard"></div>
+        <div class="msg" id="matchMsg"></div>
+      </div>
+
+      <div id="mode-test" class="card hidden">
+        <h3>Practice Test (5 Questions)</h3>
+        <div id="testBody"></div>
+        <button class="btn" id="testSubmit" style="margin-top:10px">Grade Test</button>
+        <div class="msg" id="testMsg"></div>
+      </div>
+    </section>
+
+    <!-- SANDBOX -->
+    <section id="view-sandbox" class="view hidden">
+      <div class="grid grid-2">
+        <div class="card">
+          <h3>TVM Compounding Calculator</h3>
+          <div class="grid grid-2">
+            <label>PV: <input type="number" id="tvmPv" value="100"></label>
+            <label>Rate r (%): <input type="number" id="tvmR" value="10"></label>
+            <label>Years n: <input type="number" id="tvmN" value="5"></label>
+            <label>PMT/yr: <input type="number" id="tvmPmt" value="0"></label>
+          </div>
+          <button class="btn" style="margin-top:12px" id="calcTvm">Calculate</button>
+          <div class="fcard" style="margin-top:12px"><div class="feq" id="tvmOut"></div></div>
+        </div>
+        <div class="card">
+          <h3>2-Asset Portfolio Sandbox</h3>
+          <div class="grid grid-2">
+            <label>w₁: <input type="number" id="pW1" value="0.6" step="0.05"></label>
+            <label>ρ: <input type="number" id="pRho" value="0.15" step="0.05"></label>
+            <label>E(R₁) %: <input type="number" id="pR1" value="11"></label>
+            <label>σ₁ %: <input type="number" id="pS1" value="16"></label>
+            <label>E(R₂) %: <input type="number" id="pR2" value="5.5"></label>
+            <label>σ₂ %: <input type="number" id="pS2" value="6"></label>
+          </div>
+          <button class="btn" style="margin-top:12px" id="calcPort">Compute</button>
+          <div class="fcard" style="margin-top:12px"><div class="feq" id="portOut"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROJECTS -->
+    <section id="view-projects" class="view hidden">
+      <div class="card" style="margin-bottom:16px"><h2>Year 5: Applied Capstone Projects</h2></div>
+      <div class="grid grid-2" id="projectsList"></div>
+    </section>
+
+    <!-- GLOSSARY -->
+    <section id="view-glossary" class="view hidden">
+      <div class="card" style="margin-bottom:16px">
+        <h2>Glossary (Click Any Term for ELI5 Story)</h2>
+        <input type="text" id="glossaryQ" placeholder="Search WACC, Duration, VaR, IPS, Fiduciary...">
+      </div>
+      <div class="grid grid-2" id="glossaryList"></div>
+    </section>
+
+    <!-- PROGRESS (standalone) -->
+    <section id="view-progress" class="view hidden">
+      <div class="card" style="margin-bottom:18px">
+        <h2>Progress Tracker</h2>
+        <div id="stageBars"></div>
+        <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+          <button class="btn outline" id="exportJson">Export JSON</button>
+          <button class="btn danger" id="resetProgress">Reset Progress</button>
+        </div>
+      </div>
+      <div class="card"><h3>Saved Notes</h3><div id="notesList" class="muted"></div></div>
+    </section>
+
+    <!-- SOURCES (standalone) -->
+    <section id="view-sources" class="view hidden">
+      <div class="card">
+        <h2>Institutional Sources</h2>
+        <p class="muted">Primary curricula, filings, and regulatory frameworks.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:12px">
+          <a class="link-chip" href="https://www.cfainstitute.org/" target="_blank" rel="noopener">CFA Institute</a>
+          <a class="link-chip" href="https://ocw.mit.edu/" target="_blank" rel="noopener">MIT OpenCourseWare</a>
+          <a class="link-chip" href="https://oyc.yale.edu/economics/econ-252" target="_blank" rel="noopener">Yale Financial Markets</a>
+          <a class="link-chip" href="https://pages.stern.nyu.edu/~adamodar/" target="_blank" rel="noopener">Damodaran Online</a>
+          <a class="link-chip" href="https://www.garp.org/" target="_blank" rel="noopener">GARP (FRM)</a>
+          <a class="link-chip" href="https://www.investor.gov/" target="_blank" rel="noopener">SEC Investor.gov</a>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="backdrop" class="hidden" role="dialog" aria-modal="true">
+  <div id="modal">
+    <div style="display:flex;justify-content:space-between;align-items:start;gap:12px">
+      <div><span class="pill">10-Year-Old Story Explainer</span><h3 id="mTitle" style="margin-top:8px"></h3></div>
+      <button class="btn outline" id="mClose">✕</button>
+    </div>
+    <p id="mSimple" style="margin:10px 0 0"></p>
+    <div class="story"><strong id="mKind" style="display:block;font-size:12px;margin-bottom:4px"></strong><p id="mStory" style="margin:0"></p></div>
+  </div>
+</div>
+
+<script>
+const ELI5 = {
+  tvm:{title:"Time Value of Money",simple:"Cash today can earn more cash while you wait.",kind:"Fable — The Ant & the Grasshopper",story:"Saving seeds in summer gives you a harvest in winter."},
+  fcf:{title:"Free Cash Flow",simple:"Accounting profit is an opinion; cash flow is reality.",kind:"Jewish Wisdom — Two Scales",story:"IOUs written in chalk don't pay the baker."},
+  fisher:{title:"Real Interest Rate",simple:"Only return above inflation buys more stuff.",kind:"Fairy Tale — The Shrinking Ruler",story:"If the village rises 4% and your tower grows 9%, net gain is ~5%."},
+  fiduciary:{title:"Fiduciary Duty",simple:"Protect client capital ahead of your own fees.",kind:"Jewish Parable — The Orchard Keeper",story:"A trustee never skims the best fruit for themselves."},
+  nim:{title:"Net Interest Margin",simple:"Banks profit on the funding-vs-lending spread.",kind:"Fable — The Mill",story:"Keep a fair spoonful for maintenance, not the whole sack."},
+  dcf:{title:"DCF & Valuation",simple:"Intrinsic value discounts future cash flows back to today.",kind:"Fable — The Goose",story:"A promise years away is discounted for time and risk."},
+  mpt:{title:"Asset Allocation & Sharpe",simple:"Low correlation reduces drawdowns for a given return.",kind:"Fable — Two Stalls",story:"Sun hats and raincoats steady the family across weather."},
+  var:{title:"VaR & CVaR",simple:"VaR sets a line; CVaR averages the wreck beyond it.",kind:"Jewish Parable — Storm Drill",story:"Normal waves don't prove a hull survives a hurricane."}
+};
+
+const SVG = {
+  santa:`<svg width="58" height="58" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="37" r="14" fill="#fde68a"/><path d="M16 32C16 19 24 11 33 11C43 11 50 19 50 32H16Z" fill="#dc2626"/><rect x="14" y="29" width="38" height="7" rx="3.5" fill="#fff"/><circle cx="51" cy="24" r="5.5" fill="#fff"/><path d="M19 42C20 53 44 53 45 42C41 45 23 45 19 42Z" fill="#fff"/></svg>`,
+  tree:`<svg width="54" height="58" viewBox="0 0 60 64" fill="none"><polygon points="30,7 14,29 46,29" fill="#16a34a"/><polygon points="30,20 11,44 49,44" fill="#15803d"/><rect x="25" y="44" width="10" height="12" rx="2" fill="#7c2d12"/><circle cx="26" cy="28" r="3" fill="#facc15"/><circle cx="36" cy="36" r="3" fill="#ef4444"/></svg>`,
+  cane:`<svg width="42" height="58" viewBox="0 0 48 64" fill="none"><path d="M16 56V22C16 12 36 12 36 22" stroke="#fff" stroke-width="8" stroke-linecap="round"/><path d="M16 56V22C16 12 36 12 36 22" stroke="#dc2626" stroke-width="8" stroke-linecap="round" stroke-dasharray="7 7"/></svg>`,
+  flake:`<svg width="30" height="30" viewBox="0 0 36 36" fill="none"><path d="M18 3V33M3 18H33M7 7L29 29M29 7L7 29" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>`,
+  lantern:`<svg width="48" height="58" viewBox="0 0 52 64" fill="none"><ellipse cx="26" cy="34" rx="18" ry="19" fill="#dc2626"/><ellipse cx="26" cy="34" rx="9" ry="19" fill="#ef4444"/><rect x="18" y="13" width="16" height="5" rx="2" fill="#facc15"/><rect x="18" y="52" width="16" height="5" rx="2" fill="#facc15"/></svg>`,
+  blossom:`<svg width="40" height="40" viewBox="0 0 44 44" fill="none"><circle cx="22" cy="11" r="7" fill="#facc15"/><circle cx="32" cy="19" r="7" fill="#fde047"/><circle cx="28" cy="31" r="7" fill="#facc15"/><circle cx="16" cy="31" r="7" fill="#fde047"/><circle cx="12" cy="19" r="7" fill="#facc15"/><circle cx="22" cy="22" r="5" fill="#dc2626"/></svg>`,
+  sun:`<svg width="52" height="52" viewBox="0 0 56 56" fill="none"><circle cx="28" cy="28" r="13" fill="#facc15"/></svg>`,
+  leaf:`<svg width="42" height="42" viewBox="0 0 44 44" fill="none"><path d="M8 34C8 16 22 8 38 8C38 24 30 36 12 36L8 34Z" fill="#f59e0b"/></svg>`
+};
+
+function applyAutoSeason(){
+  const d = new Date(), m = d.getMonth()+1, day = d.getDate();
+  let s;
+  if (m===12) s={key:"christmas",badge:"Christmas & New Year",title:"Finance Learning OS",sub:"December edition — compound discipline before the new year.",art:[SVG.santa,SVG.tree,SVG.cane],fall:[SVG.flake,SVG.cane,SVG.tree]};
+  else if (m===1||(m===2&&day<=15)) s={key:"tet",badge:"Lunar New Year",title:"Finance Learning OS",sub:"Tết edition — set clear mandates and risk limits.",art:[SVG.lantern,SVG.blossom],fall:[SVG.blossom]};
+  else if (m>=3&&m<=5) s={key:"spring",badge:"Spring",title:"Finance Learning OS",sub:"Foundations & fresh cycles.",art:[SVG.blossom],fall:[SVG.blossom]};
+  else if (m>=6&&m<=8) s={key:"summer",badge:"Summer",title:"Finance Learning OS",sub:"Modeling & research sprints.",art:[SVG.sun],fall:[SVG.sun]};
+  else s={key:"autumn",badge:"Autumn",title:"Finance Learning OS",sub:"Review, stress-test & rebalance.",art:[SVG.leaf],fall:[SVG.leaf]};
+
+  document.body.dataset.season = s.key;
+  seasonBadge.textContent = s.badge;
+  seasonTitle.textContent = s.title;
+  seasonSub.textContent = s.sub;
+  seasonArt.innerHTML = s.art.join("");
+  ambient-layer.innerHTML = "";
+  for (let i=0;i<12;i++){
+    const el=document.createElement("div");
+    el.className="falling-svg";
+    el.innerHTML=s.fall[i%s.fall.length];
+    el.style.left=(Math.random()*95)+"vw";
+    el.style.transform=`scale(${(0.55+Math.random()*.45).toFixed(2)})`;
+    el.style.animationDuration=(12+Math.random()*10)+"s";
+    el.style.animationDelay=(-Math.random()*14)+"s";
+    document.getElementById("ambient-layer").appendChild(el);
+  }
+}
+
+const STAGES=[
+  {id:1,title:"Year 1: Foundations",desc:"TVM, probability, macro, 3-statement accounting, Excel & ethics."},
+  {id:2,title:"Year 2: Markets & Banking",desc:"Money/bond/equity/FX, banking (NIM, Basel), ETFs, derivatives & PE/VC."},
+  {id:3,title:"Year 3: Valuation & Portfolio",desc:"DCF, duration/convexity, MPT, factors, Sharpe, SAA/TAA & IPS."},
+  {id:4,title:"Year 4: Risk & Wealth",desc:"Market/credit/liquidity risk, VaR/CVaR, stress tests, behavior & family offices."},
+  {id:5,title:"Year 5: Capstone Projects",desc:"7 institutional deliverables from equity research to monthly attribution."}
+];
+
+const COURSES=[
+  {id:0,stage:1,yr:"Year 1",title:"Financial Math, Accounting & 3-Statement Analysis",basic:"Cash flows drive value; accrual profit ≠ cash.",advanced:"Audit SBC, leases, ΔNWC, and CFO conversion.",formulas:[{label:"FV",eq:"PV × (1 + r)<sup>n</sup>"},{label:"FCFF",eq:"EBIT(1−t) + D&A − CapEx − ΔNWC"}],eli5:["tvm","fcf"],map:{root:"Foundations",branches:[{title:"TVM",items:["Compounding","EAR"]},{title:"Statements",items:["BS","IS","CFS"]}]},links:[{label:"MIT OCW 15.401",url:"https://www.youtube.com/results?search_query=MIT+OCW+15.401"},{label:"SEC Guide",url:"https://www.investor.gov/"}],ex:{q:"$200k at 10% for 2y → FV?",a:242,tol:1},quiz:[{q:"Real cash movement?",o:["BS","IS","CFS"],c:2,why:"CFS reconciles cash."},{q:"Profit up, CFO down?",o:["Logo","ΔNWC/quality","Yield"],c:1,why:"Check working capital."}],proj:"Build a 5-year 3-statement model."},
+  {id:1,stage:1,yr:"Year 1",title:"Macroeconomics, Credit Cycles & Ethics",basic:"Rates set discount gravity; fiduciary duty is client-first.",advanced:"Track 10Y–2Y, HY–IG spreads, and conflicts.",formulas:[{label:"Fisher",eq:"1 + i = (1 + r)(1 + π<sup>e</sup>)"}],eli5:["fisher","fiduciary"],map:{root:"Macro & Ethics",branches:[{title:"Rates",items:["CPI","Yield Curve"]},{title:"Ethics",items:["Fiduciary"]}]},links:[{label:"Yale Econ 252",url:"https://www.youtube.com/results?search_query=Yale+Financial+Markets+Shiller"},{label:"CFA Ethics",url:"https://www.cfainstitute.org/"}],ex:{q:"i=9%, π=4% → r≈?",a:5,tol:0.5},quiz:[{q:"Wider credit spread?",o:["Lower risk","Stress","Zero CPI"],c:1,why:"Higher default risk."},{q:"Client-first duty?",o:["Broker","Fiduciary","Ads"],c:1,why:"Fiduciary standard."}],proj:"Macro dashboard."},
+  {id:2,stage:2,yr:"Year 2",title:"Capital Markets, Banking & Derivatives",basic:"Banks earn NIM; derivatives hedge/transfer risk.",advanced:"ALM duration gap, LCR, CET1 & put-call parity.",formulas:[{label:"NIM",eq:`<span class="frac"><span>Int.Inc − Int.Exp</span><span>Earning Assets</span></span>`}],eli5:["nim"],map:{root:"Markets",branches:[{title:"Banks",items:["NIM","CASA","CET1"]},{title:"Derivatives",items:["Futures","Options","Swaps"]}]},links:[{label:"BIS Basel III",url:"https://www.bis.org/bcbs/basel3.htm"}],ex:{q:"(80-50)/1000 → NIM %?",a:3,tol:0.2},quiz:[{q:"Right, not obligation?",o:["Futures","Options","Forward"],c:1,why:"Options."},{q:"Cheap bank funding?",o:["CASA","Zero tax","FX"],c:0,why:"CASA."}],proj:"Compare 2 banks."},
+  {id:3,stage:2,yr:"Year 2",title:"Funds, Endowments & Alternatives",basic:"ETFs are liquid; PE/VC lock up capital.",advanced:"Track TVPI, DPI, and illiquidity premiums.",formulas:[{label:"TVPI",eq:`<span class="frac"><span>Distributions + Residual</span><span>Paid-In</span></span>`}],eli5:["pe"],map:{root:"Funds",branches:[{title:"Public",items:["ETFs","NAV"]},{title:"Private",items:["PE/VC","DPI"]}]},links:[{label:"Yale Investments",url:"https://investments.yale.edu/"}],ex:{q:"(500-20)/24 → NAV?",a:20,tol:0.5},quiz:[{q:"Realized cash?",o:["IRR","DPI","NAV"],c:1,why:"DPI."},{q:"Endowment edge?",o:["Horizon","No fees","Zero risk"],c:0,why:"Long horizon."}],proj:"ETF vs PE matrix."},
+  {id:4,stage:3,yr:"Year 3",title:"Valuation & Fixed Income",basic:"Discount future cash flows; yields move opposite bond prices.",advanced:"Bear/Base/Bull DCF + EV/EBITDA + convexity.",formulas:[{label:"Gordon",eq:`P<sub>0</sub> = <span class="frac"><span>D<sub>1</sub></span><span>r − g</span></span>`}],eli5:["dcf"],map:{root:"Valuation",branches:[{title:"Equity",items:["DCF","EV/EBITDA"]},{title:"Bonds",items:["Duration","Convexity"]}]},links:[{label:"Damodaran Online",url:"https://pages.stern.nyu.edu/~adamodar/"}],ex:{q:"6/(0.11-0.05)?",a:100,tol:1},quiz:[{q:"Rates up → bonds?",o:["Up","Down","Flat"],c:1,why:"Inverse pricing."},{q:"Debt-neutral multiple?",o:["P/S","EV/EBITDA","Yield"],c:1,why:"EV."}],proj:"3-scenario DCF."},
+  {id:5,stage:3,yr:"Year 3",title:"Asset Allocation, MPT & IPS",basic:"Allocation drives variance; correlation cuts swings.",advanced:"Factors, rebalancing bands & IPS governance.",formulas:[{label:"Sharpe",eq:`<span class="frac"><span>R<sub>p</sub> − R<sub>f</sub></span><span>σ<sub>p</sub></span></span>`}],eli5:["mpt"],map:{root:"Portfolio",branches:[{title:"MPT",items:["ρ < 1","Frontier"]},{title:"IPS",items:["SAA","Rebalance"]}]},links:[{label:"CFA Portfolio",url:"https://www.cfainstitute.org/"}],ex:{q:"(12-4)/16 → Sharpe?",a:0.5,tol:0.05},quiz:[{q:"Fund charter?",o:["IPS","Flyer","Memo"],c:0,why:"IPS."},{q:"Diversification needs:",o:["ρ=+1","Low ρ","1 asset"],c:1,why:"Offsets."}],proj:"Draft endowment IPS."},
+  {id:6,stage:4,yr:"Year 4",title:"Risk, Behavior & Wealth Planning",basic:"Surviving drawdowns compounds wealth.",advanced:"VaR + CVaR + stress tests + family office.",formulas:[{label:"CVaR",eq:"E[Loss | Loss &gt; VaR]"}],eli5:["var","fiduciary"],map:{root:"Risk",branches:[{title:"Tail",items:["VaR","CVaR","Stress"]},{title:"Wealth",items:["Family Office"]}]},links:[{label:"GARP FRM",url:"https://www.garp.org/"}],ex:{q:"1.65 × 12% ≈ VaR %?",a:19.8,tol:0.6},quiz:[{q:"VaR blind spot?",o:["Math","Tail severity","Cash"],c:1,why:"Need CVaR."},{q:"Crisis correlations:",o:["Drop","Spike to +1","Zero"],c:1,why:"Contagion."}],proj:"Stress-test 3 portfolios."}
+];
+
+const CASES=[
+  {tag:"Founder / Leverage",hook:"“We doubled revenue using 4x short-term debt—why did the bank still call the loan?”",up:"Faster equity expansion in booms.",scar:"Refinancing freeze when rates or cash cycles turn.",takeaway:"Solvent on paper ≠ liquid under a covenant test."},
+  {tag:"Endowment / NGO",hook:"“A donor wants 8% annual grants forever from a 6% expected portfolio.”",up:"More scholarships in year one.",scar:"Principal erodes in real terms; future cohorts get nothing.",takeaway:"Spending rule + inflation + fees must fit the mandate."},
+  {tag:"Active Manager",hook:"“Last 3 years beat the index by 4%—do you double allocation?”",up:"Ride momentum if skill is real.",scar:"Factor mean-reversion or closet-indexing blowup.",takeaway:"Separate luck, regime beta, and repeatable process."},
+  {tag:"Bank Analyst",hook:"“Net interest margin jumped 90 bps this quarter—bullish?”",up:"Higher spread on new loans.",scar:"Chasing riskier borrowers before NPLs surface.",takeaway:"Check credit growth quality and reserve coverage."}
+];
+
+const PROJECTS=[
+  {id:"p1",title:"1. Equity Research Initiation",checks:["Business moat","Cash & debt audit","3-case DCF"]},
+  {id:"p2",title:"2. 5–10 Asset Portfolio",checks:["Correlation check","Asset roles","Fees & risk"]},
+  {id:"p3",title:"3. Investment Policy Statement",checks:["Mandate & liquidity","Drawdown bands","Review cadence"]},
+  {id:"p4",title:"4. Strategy Backtest",checks:["Rules","No look-ahead bias","CAGR & Max DD"]},
+  {id:"p5",title:"5. Bank Analysis",checks:["NIM & CASA","NPL & CET1","Concentration"]},
+  {id:"p6",title:"6. 3 Risk Profiles",checks:["Conservative","Balanced","Growth"]},
+  {id:"p7",title:"7. Monthly Attribution",checks:["NAV & flows","Benchmark","Decision log"]}
+];
+
+const GLOSSARY=[
+  {term:"Asset Allocation",key:"mpt",def:"Capital weights across asset classes."},
+  {term:"WACC",key:"dcf",def:"Blended cost of debt and equity."},
+  {term:"Free Cash Flow",key:"fcf",def:"Cash left after CapEx and ΔNWC."},
+  {term:"Fiduciary Duty",key:"fiduciary",def:"Client-first legal & ethical duty."},
+  {term:"NIM",key:"nim",def:"Bank spread over earning assets."},
+  {term:"VaR & CVaR",key:"var",def:"Threshold loss & tail average."}
+];
+
+const CARDS=[
+  {tag:"TVM",q:"Future Value (FV)",a:"PV × (1 + r)^n"},
+  {tag:"Valuation",q:"Gordon Growth",a:"D₁ / (r − g)"},
+  {tag:"Portfolio",q:"Sharpe Ratio",a:"(Rₚ − R_f) / σₚ"},
+  {tag:"Banking",q:"NIM",a:"(Interest Income − Expense) / Earning Assets"},
+  {tag:"Risk",q:"CVaR",a:"Average loss beyond VaR"}
+];
+
+const MATCH_PAIRS=[
+  ["Sharpe Ratio","Excess return / volatility"],
+  ["Duration","Bond rate sensitivity"],
+  ["Fiduciary Duty","Client-first mandate"],
+  ["TVPI","Total value / paid-in"],
+  ["CVaR","Expected tail loss"],
+  ["IPS","Charter & rebalance rules"]
+];
+
+const KEY="finance_learning_os_v6";
+let state=Object.assign({done:[],scores:{},notes:{},proj:{},bestMatch:null},JSON.parse(localStorage.getItem(KEY)||"{}"));
+const save=()=>{localStorage.setItem(KEY,JSON.stringify(state));renderAll();};
+
+function openEli5(k){const x=ELI5[k];if(!x)return;mTitle.textContent=x.title;mSimple.textContent=x.simple;mKind.textContent=x.kind;mStory.textContent=x.story;backdrop.classList.remove("hidden");}
+function switchView(v){document.querySelectorAll(".view").forEach(s=>s.classList.add("hidden"));document.getElementById("view-"+v).classList.remove("hidden");document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===v));}
+
+function renderDash(){
+  const d=state.done.length,p=PROJECTS.filter(x=>x.checks.every((_,i)=>(state.proj[x.id]||[]).includes(i))).length;
+  const sc=Object.values(state.scores);
+  kpiMod.textContent=`${d} / 7`;kpiProj.textContent=`${p} / 7`;
+  kpiScore.textContent=sc.length?Math.round(sc.reduce((a,b)=>a+b,0)/sc.length)+"%":"—";
+  kpiMatch.textContent=state.bestMatch?state.bestMatch.toFixed(1)+"s":"—";
+  const pct=Math.round((d+p)/14*100);sidePct.textContent=pct+"%";sideBar.style.width=pct+"%";sideStats.textContent=`${d}/7 modules • ${p}/7 projects`;
+  roadmapGrid.innerHTML=STAGES.map(s=>`<div class="card" style="box-shadow:none;background:var(--surface-2)"><span class="pill">${s.title}</span><p class="muted" style="margin:8px 0 12px">${s.desc}</p><button class="btn outline" onclick="${s.id===5?"switchView('projects')":"openStage("+s.id+")"}">${s.id===5?"Open Projects":"Open Modules"}</button></div>`).join("");
+}
+function openStage(id){stageFilter.value=String(id);renderCourses();switchView("courses");}
+
+function renderCourses(){
+  const f=stageFilter.value;
+  coursesList.innerHTML=COURSES.filter(c=>f==="all"||String(c.stage)===f).map(c=>{
+    const ok=state.done.includes(c.id);
+    return `<div class="card"><div style="display:flex;justify-content:space-between"><span class="pill">${c.yr}</span><span class="pill ${ok?"ok":""}">${ok?"Mastered":"Open"}</span></div><h3 style="margin-top:10px">${c.id+1}. ${c.title}</h3><p class="muted">${c.basic}</p><button class="btn" onclick="openLesson(${c.id})">Open Lesson</button></div>`;
+  }).join("");
+}
+
+let curLesson=0,curTab="depth",showAll=false;
+function renderLessonPanels(c){
+  const s=t=>showAll||curTab===t;
+  return `
+    <div class="${s("depth")?"":"hidden"}"><div class="grid grid-2"><div class="card" style="box-shadow:none;background:var(--surface-2)"><strong>Core</strong><p>${c.basic}</p></div><div class="card" style="box-shadow:none;background:var(--surface-2)"><strong>Institutional</strong><p>${c.advanced}</p></div></div>
+    <div class="formula-grid">${c.formulas.map(f=>`<div class="fcard"><small class="pill">${f.label}</small><div class="feq">${f.eq}</div></div>`).join("")}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${c.eli5.map(k=>`<button class="btn ghost" onclick="openEli5('${k}')">Story: ${ELI5[k].title}</button>`).join("")}</div></div>
+    <div class="${s("map")?"":"hidden"}"><div class="mm"><div class="mm-root">${c.map.root}</div><div class="mm-stem"></div><div class="mm-grid">${c.map.branches.map(b=>`<div class="mm-box"><strong>${b.title}</strong><ul style="margin:6px 0 0;padding-left:16px">${b.items.map(i=>`<li>${i}</li>`).join("")}</ul></div>`).join("")}</div></div></div>
+    <div class="${s("links")?"":"hidden"}"><div style="display:flex;gap:8px;flex-wrap:wrap">${c.links.map(l=>`<a class="link-chip" target="_blank" rel="noopener" href="${l.url}">↗ ${l.label}</a>`).join("")}</div></div>
+    <div class="${s("ex")?"":"hidden"}"><p>${c.ex.q}</p><input type="number" id="exVal" step="any"> <button class="btn outline" onclick="checkEx(${c.id})">Check</button><div class="msg" id="exMsg"></div></div>
+    <div class="${s("quiz")?"":"hidden"}">${c.quiz.map((q,i)=>`<p><strong>Q${i+1}:</strong> ${q.q}</p>${q.o.map((o,j)=>`<label class="option"><input type="radio" name="lq${i}" value="${j}">${o}</label>`).join("")}`).join("")}<button class="btn" onclick="submitLQ(${c.id})">Submit</button><div class="msg" id="lqMsg"></div></div>
+    <div class="${s("notes")?"":"hidden"}"><p class="muted">Project: ${c.proj}</p><textarea id="lnote">${state.notes[c.id]||""}</textarea><button class="btn ok" style="margin-top:8px" onclick="saveNote(${c.id})">Save Note</button></div>
+  `;
+}
+function openLesson(id){
+  curLesson=id;curTab="depth";showAll=false;const c=COURSES[id];
+  const tabs=[["depth","Depth & Formulas"],["map","Mind Map"],["links","Videos & Reads"],["ex","Quant"],["quiz","Quiz"],["notes","Project & Notes"]];
+  lessonBox.innerHTML=`<span class="pill">${c.yr}</span><h2 style="margin-top:8px">${c.title}</h2><div class="tabs">${tabs.map(([k,l])=>`<button class="tab ${k===curTab?"active":""}" onclick="setTab('${k}',this)">${l}</button>`).join("")}<button class="tab" id="allBtn" onclick="toggleAll()">Show All</button></div><div id="lPanels">${renderLessonPanels(c)}</div>`;
+  switchView("lesson");
+}
+function setTab(k,el){showAll=false;curTab=k;document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));el.classList.add("active");lPanels.innerHTML=renderLessonPanels(COURSES[curLesson]);}
+function toggleAll(){showAll=!showAll;lPanels.innerHTML=renderLessonPanels(COURSES[curLesson]);}
+function checkEx(id){const e=COURSES[id].ex,v=parseFloat(exVal.value),ok=Math.abs(v-e.a)<=e.tol;exMsg.textContent=ok?`Correct (${e.a})`:`Try again (~${e.a})`;exMsg.className="msg "+(ok?"ok":"bad");}
+function submitLQ(id){const qs=COURSES[id].quiz;let ok=0;qs.forEach((q,i)=>{const s=document.querySelector(`input[name="lq${i}"]:checked`);if(s&&+s.value===q.c)ok++;});const sc=Math.round(ok/qs.length*100);state.scores[id]=sc;if(sc>=50&&!state.done.includes(id))state.done.push(id);lqMsg.textContent=`Score: ${sc}%`;lqMsg.className="msg ok";save();}
+function saveNote(id){state.notes[id]=lnote.value;save();}
+
+function renderCases(){
+  casesList.innerHTML=CASES.map(x=>`<div class="card"><span class="pill">${x.tag}</span><p class="hook">${x.hook}</p><div class="tradeoff"><div class="upside"><small>Upside</small>${x.up}</div><div class="scar"><small>Scar Tissue</small>${x.scar}</div></div><p class="muted" style="margin:0"><strong>Takeaway:</strong> ${x.takeaway}</p></div>`).join("");
+}
+
+/* Study modes */
+let fc=0,fcFlip=false,streak=0,learnCur=null;
+function renderFC(){const x=CARDS[fc];fcTag.textContent=x.tag;fcFront.textContent=x.q;fcBack.textContent=x.a;fcBack.classList.toggle("hidden",!fcFlip);}
+function nextLearn(){
+  const pool=COURSES.flatMap(c=>c.quiz);learnCur=pool[Math.floor(Math.random()*pool.length)];
+  learnPrompt.textContent=learnCur.q;learnMsg.textContent="";
+  learnChoices.innerHTML=learnCur.o.map((o,i)=>`<button class="option" style="width:100%" onclick="ansLearn(${i})">${o}</button>`).join("");
+}
+function ansLearn(i){if(i===learnCur.c){streak++;learnMsg.textContent="Correct — "+learnCur.why;learnMsg.className="msg ok";}else{streak=0;learnMsg.textContent="Not quite — "+learnCur.why;learnMsg.className="msg bad";}learnStreak.textContent="Streak: "+streak;}
+
+let mSel=null,mDone=0,mStart=0,mInterval=null;
+function initMatch(){
+  clearInterval(mInterval);mDone=0;mSel=null;matchMsg.textContent="";
+  const tiles=[];
+  MATCH_PAIRS.forEach(([a,b],i)=>{tiles.push({id:i,side:"L",txt:a});tiles.push({id:i,side:"R",txt:b});});
+  tiles.sort(()=>Math.random()-.5);
+  matchBoard.innerHTML=tiles.map((t,idx)=>`<button class="match-tile" data-id="${t.id}" data-idx="${idx}" onclick="pickMatch(this)">${t.txt}</button>`).join("");
+  mStart=performance.now();
+  mInterval=setInterval(()=>matchTimer.textContent=((performance.now()-mStart)/1000).toFixed(1)+"s",100);
+}
+function pickMatch(el){
+  if(el.classList.contains("matched"))return;
+  if(!mSel){el.classList.add("selected");mSel=el;return;}
+  if(mSel===el)return;
+  if(mSel.dataset.id===el.dataset.id){
+    mSel.classList.remove("selected");mSel.classList.add("matched");el.classList.add("matched");mSel=null;mDone++;
+    if(mDone===MATCH_PAIRS.length){clearInterval(mInterval);const sec=(performance.now()-mStart)/1000;if(!state.bestMatch||sec<state.bestMatch)state.bestMatch=sec;matchMsg.textContent=`Cleared in ${sec.toFixed(1)}s!`;matchMsg.className="msg ok";save();}
+  }else{
+    const prev=mSel;prev.classList.add("wrong");el.classList.add("wrong");mSel=null;
+    setTimeout(()=>{prev.classList.remove("selected","wrong");el.classList.remove("wrong");},350);
+  }
+}
+
+function renderTest(){
+  const qs=COURSES.slice(0,5).map(c=>c.quiz[0]);
+  testBody.innerHTML=qs.map((q,i)=>`<p><strong>${i+1}. ${q.q}</strong></p>${q.o.map((o,j)=>`<label class="option"><input type="radio" name="t${i}" value="${j}">${o}</label>`).join("")}`).join("");
+}
+
+function renderProjects(){
+  projectsList.innerHTML=PROJECTS.map(p=>{const a=state.proj[p.id]||[];return `<div class="card"><h3>${p.title}</h3>${p.checks.map((c,i)=>`<label class="option"><input type="checkbox" ${a.includes(i)?"checked":""} onchange="togP('${p.id}',${i})">${c}</label>`).join("")}</div>`;}).join("");
+}
+function togP(id,i){const a=state.proj[id]||[];const k=a.indexOf(i);k>=0?a.splice(k,1):a.push(i);state.proj[id]=a;save();}
+function renderGlossary(){const q=(glossaryQ.value||"").toLowerCase();glossaryList.innerHTML=GLOSSARY.filter(g=>g.term.toLowerCase().includes(q)||g.def.toLowerCase().includes(q)).map(g=>`<div class="card"><h3><button class="btn ghost" onclick="openEli5('${g.key}')">${g.term}</button></h3><p class="muted">${g.def}</p></div>`).join("");}
+function renderProgress(){
+  stageBars.innerHTML=STAGES.slice(0,4).map(s=>{const cs=COURSES.filter(c=>c.stage===s.id),d=cs.filter(c=>state.done.includes(c.id)).length,p=Math.round(d/cs.length*100);return `<div style="margin:10px 0"><div style="display:flex;justify-content:space-between"><span>${s.title}</span><strong>${p}%</strong></div><div class="bar"><i style="width:${p}%"></i></div></div>`;}).join("");
+  const ns=Object.entries(state.notes).filter(([,v])=>v&&v.trim());
+  notesList.innerHTML=ns.length?ns.map(([k,v])=>`<p><strong>${COURSES[k]?.title}:</strong> ${v}</p>`).join(""):"No saved notes yet.";
+}
+function calcTvm(){const pv=+tvmPv.value||0,r=(+tvmR.value||0)/100,n=+tvmN.value||0,pmt=+tvmPmt.value||0;tvmOut.textContent=`FV ≈ ${(pv*(1+r)**n+(r?pmt*(((1+r)**n-1)/r):pmt*n)).toFixed(2)}`;}
+function calcPort(){const w1=Math.min(1,Math.max(0,+pW1.value||0)),w2=1-w1,r1=(+pR1.value||0)/100,r2=(+pR2.value||0)/100,s1=(+pS1.value||0)/100,s2=(+pS2.value||0)/100,rho=+pRho.value||0;portOut.textContent=`E(Rₚ)=${((w1*r1+w2*r2)*100).toFixed(2)}% | σₚ=${(Math.sqrt((w1*s1)**2+(w2*s2)**2+2*w1*w2*rho*s1*s2)*100).toFixed(2)}%`;}
+function renderAll(){applyAutoSeason();renderDash();renderCourses();renderCases();renderProjects();renderGlossary();renderProgress();renderFC();}
+
+document.querySelectorAll("#nav button").forEach(b=>b.addEventListener("click",()=>switchView(b.dataset.view)));
+document.querySelectorAll(".mode-bar button").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll(".mode-bar button").forEach(x=>x.className="btn outline");b.className="btn";
+  ["flash","learn","match","test"].forEach(m=>document.getElementById("mode-"+m).classList.toggle("hidden",m!==b.dataset.mode));
+  if(b.dataset.mode==="learn")nextLearn();if(b.dataset.mode==="match")initMatch();if(b.dataset.mode==="test")renderTest();
+}));
+menuBtn.addEventListener("click",()=>sidebar.classList.toggle("hidden"));
+backCourses.addEventListener("click",()=>switchView("courses"));
+stageFilter.addEventListener("change",renderCourses);
+glossaryQ.addEventListener("input",renderGlossary);
+mClose.addEventListener("click",()=>backdrop.classList.add("hidden"));
+backdrop.addEventListener("click",e=>{if(e.target.id==="backdrop")backdrop.classList.add("hidden");});
+fcCard.addEventListener("click",()=>{fcFlip=!fcFlip;renderFC();});
+fcFlip.addEventListener("click",()=>{fcFlip=!fcFlip;renderFC();});
+fcPrev.addEventListener("click",()=>{fc=(fc-1+CARDS.length)%CARDS.length;fcFlip=false;renderFC();});
+fcNext.addEventListener("click",()=>{fc=(fc+1)%CARDS.length;fcFlip=false;renderFC();});
+testSubmit.addEventListener("click",()=>{const qs=COURSES.slice(0,5).map(c=>c.quiz[0]);let ok=0;qs.forEach((q,i)=>{const s=document.querySelector(`input[name="t${i}"]:checked`);if(s&&+s.value===q.c)ok++;});testMsg.textContent=`Result: ${ok}/5 (${ok*20}%)`;testMsg.className="msg ok";});
+calcTvm.addEventListener("click",calcTvm);calcPort.addEventListener("click",calcPort);
+exportJson.addEventListener("click",()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:"application/json"}));a.download="finance-os.json";a.click();});
+resetProgress.addEventListener("click",()=>{if(confirm("Reset progress?")){state={done:[],scores:{},notes:{},proj:{},bestMatch:null};save();}});
+
+calcTvm();calcPort();renderAll();
+</script>
+</body>
+</html>
