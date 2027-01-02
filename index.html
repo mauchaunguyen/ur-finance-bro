@@ -1,0 +1,919 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Finance Learning OS — Multi-Year Mastery</title>
+<style>
+:root{
+  --bg:#f3f6fb;
+  --surface:rgba(255,255,255,.94);
+  --surface-2:#f8fafc;
+  --text:#0f172a;
+  --muted:#475569;
+  --border:#dbe4f0;
+  --header-bg:linear-gradient(135deg,#0f2537 0%,#1d4ed8 100%);
+  --accent:#2563eb;
+  --accent-2:#0ea5e9;
+  --accent-soft:#eff6ff;
+  --gold:#eab308;
+  --ok:#059669;
+  --bad:#dc2626;
+  --shadow:0 14px 34px rgba(15,23,42,.07);
+  --radius:18px;
+}
+
+/* Automatic Seasonal Themes */
+body[data-season="christmas"]{
+  --bg:#f4faf7;--surface-2:#fcf8f6;--border:#d7e7df;
+  --header-bg:linear-gradient(120deg,#b91c1c 0%,#dc2626 44%,#15803d 100%);
+  --accent:#dc2626;--accent-2:#16a34a;--accent-soft:#fef2f2;--gold:#facc15;
+}
+body[data-season="tet"]{
+  --bg:#fff7f0;--surface-2:#fffaf3;--border:#f2d4c4;
+  --header-bg:linear-gradient(120deg,#991b1b 0%,#dc2626 55%,#d97706 100%);
+  --accent:#dc2626;--accent-2:#eab308;--accent-soft:#fff7ed;--gold:#facc15;
+}
+body[data-season="spring"]{
+  --bg:#f3fcf8;--surface-2:#f7fdf9;--border:#d2ede2;
+  --header-bg:linear-gradient(120deg,#0f766e 0%,#10b981 55%,#ec4899 100%);
+  --accent:#db2777;--accent-2:#10b981;--accent-soft:#fdf2f8;--gold:#facc15;
+}
+body[data-season="summer"]{
+  --bg:#eff9ff;--surface-2:#f6fbff;--border:#cbe5f7;
+  --header-bg:linear-gradient(120deg,#0284c7 0%,#06b6d4 58%,#f59e0b 100%);
+  --accent:#0284c7;--accent-2:#f59e0b;--accent-soft:#e0f2fe;--gold:#facc15;
+}
+body[data-season="autumn"]{
+  --bg:#fbf6f0;--surface-2:#fef9f4;--border:#edd7c2;
+  --header-bg:linear-gradient(120deg,#9a3412 0%,#ea580c 58%,#ca8a04 100%);
+  --accent:#ea580c;--accent-2:#ca8a04;--accent-soft:#ffedd5;--gold:#f59e0b;
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;font:15.5px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  background:radial-gradient(circle at 85% 0%, var(--accent-soft), transparent 45%), var(--bg);
+  color:var(--text);overflow-x:hidden;
+}
+
+#ambient-layer{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.falling-svg{
+  position:absolute;top:-64px;opacity:.82;
+  filter:drop-shadow(0 5px 12px rgba(15,23,42,.1));
+  animation:fallDrift linear infinite;
+}
+@keyframes fallDrift{
+  0%{transform:translate3d(0,-64px,0) rotate(0deg)}
+  50%{transform:translate3d(28px,52vh,0) rotate(14deg)}
+  100%{transform:translate3d(-20px,112vh,0) rotate(-12deg)}
+}
+
+.app{position:relative;z-index:1;display:flex;min-height:100vh}
+aside{
+  width:276px;flex:0 0 276px;background:var(--surface);backdrop-filter:blur(12px);
+  border-right:1px solid var(--border);padding:20px 15px;position:sticky;top:0;height:100vh;
+  overflow-y:auto;display:flex;flex-direction:column;gap:12px;
+}
+.brand{
+  background:var(--header-bg);color:#fff;border-radius:16px;padding:15px;
+  display:flex;align-items:center;gap:11px;box-shadow:0 10px 24px rgba(15,23,42,.14);
+}
+.brand-badge{
+  width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.22);
+  display:grid;place-items:center;font-weight:800;font-size:17px;border:1px solid rgba(255,255,255,.35);
+}
+.brand h1{margin:0;font-size:16.5px}
+.brand small{display:block;opacity:.92;font-size:12px}
+
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav button{
+  width:100%;text-align:left;background:transparent;color:var(--muted);border:0;
+  padding:10px 12px;border-radius:11px;cursor:pointer;font-size:14px;font-weight:600;transition:.15s;
+}
+.nav button:hover{background:var(--accent-soft);color:var(--text);transform:translateX(2px)}
+.nav button.active{background:var(--header-bg);color:#fff;box-shadow:0 8px 18px rgba(15,23,42,.14)}
+
+.side-box{
+  margin-top:auto;background:var(--surface-2);border:1px solid var(--border);
+  border-radius:14px;padding:12px;font-size:13px;
+}
+.progress-bar{height:8px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin:8px 0}
+.progress-bar > i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-2));width:0;transition:width .35s}
+
+main{flex:1;min-width:0;padding:22px 28px 64px;max-width:1200px;margin:0 auto}
+
+.season-banner{
+  background:var(--header-bg);color:#fff;border-radius:22px;padding:20px 24px;
+  box-shadow:0 16px 36px rgba(15,23,42,.14);display:flex;flex-wrap:wrap;gap:14px;
+  align-items:center;justify-content:space-between;margin-bottom:22px;position:relative;overflow:hidden;
+}
+.season-banner::after{
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(circle at 90% 20%, rgba(255,255,255,.22), transparent 55%);
+  pointer-events:none;
+}
+.season-banner h2{margin:6px 0 3px;font-size:21px;letter-spacing:-.2px}
+.season-banner p{margin:0;opacity:.95;font-size:14px}
+.season-strip{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;position:relative;z-index:1}
+.season-chip{
+  display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.22);
+  backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.35);
+  padding:4px 12px;border-radius:999px;font-size:12.5px;font-weight:700;
+}
+
+.grid{display:grid;gap:16px}
+.grid-2{grid-template-columns:repeat(auto-fit,minmax(310px,1fr))}
+.grid-3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.grid-4{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+
+.card{
+  background:var(--surface);backdrop-filter:blur(10px);border:1px solid var(--border);
+  border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);transition:transform .16s, box-shadow .16s;
+}
+.card:hover{transform:translateY(-2px);box-shadow:0 18px 38px rgba(15,23,42,.09)}
+.card h2,.card h3,.card h4{margin:0 0 8px}
+.muted{color:var(--muted);font-size:14px}
+.kpi{font-size:30px;font-weight:800;color:var(--accent);line-height:1.12}
+.tag{
+  display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;
+  background:var(--accent-soft);color:var(--accent);
+}
+.tag.done{background:#dcfce7;color:#166534}
+.hidden{display:none!important}
+
+.btn{
+  border:0;border-radius:11px;padding:9px 15px;font:inherit;font-size:14px;font-weight:600;
+  cursor:pointer;background:var(--accent);color:#fff;transition:.15s;
+}
+.btn:hover{filter:brightness(.95);transform:translateY(-1px)}
+.btn.outline{background:#fff;color:var(--text);border:1px solid var(--border)}
+.btn.ok{background:var(--ok)}
+.btn.danger{background:var(--bad)}
+
+input[type="text"],input[type="number"],select,textarea{
+  font:inherit;border:1px solid var(--border);border-radius:11px;padding:9px 12px;background:#fff;color:var(--text);
+}
+textarea{width:100%;min-height:110px;resize:vertical}
+
+/* Clean visual formula cards */
+.formula-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:12px 0}
+.formula-card{
+  background:var(--surface-2);border:1px solid var(--border);border-left:4px solid var(--accent);
+  border-radius:14px;padding:14px;
+}
+.formula-label{font-size:12px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.35px}
+.formula-eq{
+  font-family:"Cambria Math","STIX Two Math",Georgia,serif;font-size:19px;font-weight:700;
+  color:var(--text);margin:8px 0;display:flex;align-items:center;flex-wrap:wrap;gap:6px;
+}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-size:14px;line-height:1.15}
+.frac > span:first-child{border-bottom:1.5px solid var(--text);padding:0 5px 2px}
+.frac > span:last-child{padding:2px 5px 0}
+.formula-note{font-size:12.5px;color:var(--muted)}
+
+.callout{background:#fffbeb;border:1px solid #fde68a;color:#78350f;padding:13px 15px;border-radius:14px;font-size:14px}
+.street-box{
+  background:linear-gradient(135deg,#0f172a,#1e293b);color:#f8fafc;
+  border-radius:14px;padding:15px 17px;margin-top:12px;border-left:4px solid var(--gold);
+}
+.street-box small{color:#fde68a;font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+
+.lesson-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.tab-btn{
+  border:1px solid var(--border);background:var(--surface-2);color:var(--text);
+  border-radius:999px;padding:7px 13px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;
+}
+.tab-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+.depth-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:10px}
+.depth-box{background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:15px}
+.depth-box.core{border-left:4px solid var(--accent)}
+.depth-box.adv{border-left:4px solid var(--accent-2)}
+
+.eli5-link{
+  display:inline;padding:0;border:0;background:transparent;color:var(--accent);
+  font:inherit;font-weight:700;cursor:pointer;text-decoration:underline;text-decoration-style:dashed;
+}
+.eli5-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.eli5-chip{
+  border:1px solid var(--border);background:#fff;color:var(--accent);
+  border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:700;cursor:pointer;
+}
+
+.mindmap{background:var(--surface-2);border:1px solid var(--border);border-radius:16px;padding:18px;text-align:center;overflow-x:auto}
+.mm-root{display:inline-block;background:var(--header-bg);color:#fff;padding:8px 18px;border-radius:999px;font-weight:700}
+.mm-stem{width:2px;height:18px;background:var(--accent);margin:0 auto}
+.mm-branches{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;padding-top:10px;border-top:2px solid var(--accent)}
+.mm-node{background:#fff;border:1px solid var(--border);border-radius:12px;padding:10px 12px;text-align:left}
+.mm-node strong{display:block;color:var(--accent);font-size:13.5px;margin-bottom:4px}
+.mm-node ul{margin:0;padding-left:16px;font-size:12.5px;color:var(--muted)}
+
+.resource-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.res-link{
+  display:inline-flex;align-items:center;gap:6px;text-decoration:none;padding:9px 13px;
+  border-radius:11px;border:1px solid var(--border);background:#fff;color:var(--text);font-size:13.5px;font-weight:600;
+}
+.res-link:hover{border-color:var(--accent);color:var(--accent)}
+
+.option{display:flex;align-items:flex-start;gap:8px;margin:8px 0;padding:10px 12px;border:1px solid var(--border);border-radius:11px;cursor:pointer;background:var(--surface-2)}
+.msg{margin-top:8px;font-weight:600}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+
+/* Quizlet-style Modes */
+.mode-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.flashcard{
+  min-height:210px;border:1px solid var(--border);border-radius:18px;padding:26px;
+  display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;
+  cursor:pointer;background:linear-gradient(145deg,#ffffff,var(--accent-soft));
+}
+.match-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:12px}
+.match-tile{
+  border:1.5px solid var(--border);background:#fff;border-radius:13px;padding:13px;
+  text-align:left;cursor:pointer;font-size:14px;font-weight:600;transition:.15s;
+}
+.match-tile:hover{border-color:var(--accent)}
+.match-tile.selected{border-color:var(--accent);background:var(--accent-soft)}
+.match-tile.matched{border-color:var(--ok);background:#dcfce7;color:#14532d;cursor:default}
+.match-tile.wrong{border-color:var(--bad);background:#fee2e2}
+
+.check-item{display:flex;gap:10px;align-items:flex-start;margin:7px 0;font-size:14.5px}
+
+#eli5Backdrop{position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
+#eli5Modal{width:100%;max-width:560px;background:#fff;border:1px solid var(--border);border-radius:20px;padding:22px;box-shadow:0 24px 60px rgba(15,23,42,.28)}
+.story-box{background:#fffbeb;border:1px solid #fde68a;border-radius:14px;padding:14px;margin-top:12px;color:#451a03}
+.story-kind{display:inline-block;font-size:11.5px;font-weight:700;background:#fef3c7;color:#92400e;padding:2px 8px;border-radius:999px;margin-bottom:6px}
+
+.mobile-toggle{display:none}
+@media (max-width:860px){
+  .app{flex-direction:column}
+  aside{position:static;width:100%;height:auto;flex:none;border-right:0;border-bottom:1px solid var(--border)}
+  .mobile-toggle{display:inline-flex}
+  main{padding:16px 14px 48px}
+}
+</style>
+</head>
+<body>
+<div id="ambient-layer" aria-hidden="true"></div>
+
+<div class="app">
+  <aside id="sidebar">
+    <div class="brand">
+      <div class="brand-badge">FL</div>
+      <div>
+        <h1>Finance Learning OS</h1>
+        <small>From Zero to Institutional Mastery</small>
+      </div>
+    </div>
+
+    <nav class="nav" id="nav">
+      <button data-view="dashboard" class="active">Dashboard & 5-Year Roadmap</button>
+      <button data-view="courses">Curriculum (7 Modules)</button>
+      <button data-view="study">Study Modes (Quizlet-Style)</button>
+      <button data-view="quant">Quant Lab (TVM & Portfolio)</button>
+      <button data-view="projects">Applied Projects (7)</button>
+      <button data-view="glossary">Finance Glossary</button>
+      <button data-view="progress">Progress</button>
+      <button data-view="sources">Sources</button>
+    </nav>
+
+    <div class="side-box">
+      <div style="display:flex;justify-content:space-between">
+        <strong>Overall Progress</strong>
+        <span id="sidePct">0%</span>
+      </div>
+      <div class="progress-bar"><i id="sideBar"></i></div>
+      <div id="sideStats" class="muted">0/7 modules • 0/7 projects</div>
+    </div>
+  </aside>
+
+  <main>
+    <section class="season-banner">
+      <div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <button class="btn outline mobile-toggle" id="menuBtn">☰ Menu</button>
+          <span class="season-chip" id="seasonLabel">Seasonal Edition</span>
+        </div>
+        <h2 id="seasonTitle">Finance Learning OS</h2>
+        <p id="seasonSub">Automatically synced to today's date.</p>
+      </div>
+      <div class="season-strip" id="seasonArtwork"></div>
+    </section>
+
+    <!-- DASHBOARD -->
+    <section id="view-dashboard" class="view">
+      <div class="callout" style="margin-bottom:18px">
+        <strong>Realistic Timeline:</strong> Going from zero to institutional readiness in banking, asset management, or endowment investing takes <strong>3–7 years</strong> of deliberate study, modeling, and live capital experience. This OS complements—rather than replaces—university training, internships, and CFA/FRM credentials.
+      </div>
+      <div class="grid grid-4" style="margin-bottom:18px">
+        <div class="card"><div class="muted">Modules Mastered</div><div class="kpi" id="kpiCourses">0 / 7</div></div>
+        <div class="card"><div class="muted">Projects Completed</div><div class="kpi" id="kpiProjects">0 / 7</div></div>
+        <div class="card"><div class="muted">Avg. Quiz Score</div><div class="kpi" id="kpiQuiz">—</div></div>
+        <div class="card"><div class="muted">Saved Notes</div><div class="kpi" id="kpiNotes">0</div></div>
+      </div>
+      <div class="card">
+        <h2>5-Year Mastery Roadmap</h2>
+        <div class="grid grid-2" id="roadmapGrid" style="margin-top:12px"></div>
+      </div>
+    </section>
+
+    <!-- COURSES -->
+    <section id="view-courses" class="view hidden">
+      <div class="card" style="margin-bottom:16px">
+        <h2>Curriculum Modules (Core → Institutional Depth)</h2>
+        <select id="stageFilter">
+          <option value="all">All Years (Year 1–4)</option>
+          <option value="1">Year 1: Foundations & Accounting</option>
+          <option value="2">Year 2: Markets, Banking & Alternatives</option>
+          <option value="3">Year 3: Valuation & Portfolio Construction</option>
+          <option value="4">Year 4: Risk, Wealth & Governance</option>
+        </select>
+      </div>
+      <div class="grid grid-2" id="coursesList"></div>
+    </section>
+
+    <!-- LESSON DETAIL -->
+    <section id="view-lesson" class="view hidden">
+      <button class="btn outline" id="backToCourses" style="margin-bottom:14px">← Back to Curriculum</button>
+      <div class="card" id="lessonContainer"></div>
+    </section>
+
+    <!-- STUDY MODES (QUIZLET-STYLE) -->
+    <section id="view-study" class="view hidden">
+      <div class="card">
+        <h2>Quizlet-Style Study Modes</h2>
+        <p class="muted">Choose how you want to drill today: flip cards, adaptive Learn, timed Match, or full Test.</p>
+        <div class="mode-bar">
+          <button type="button" class="tab-btn active" data-mode="flash" onclick="setStudyMode('flash')">Flashcards</button>
+          <button type="button" class="tab-btn" data-mode="learn" onclick="setStudyMode('learn')">Learn (Adaptive)</button>
+          <button type="button" class="tab-btn" data-mode="match" onclick="setStudyMode('match')">Match Game</button>
+          <button type="button" class="tab-btn" data-mode="test" onclick="setStudyMode('test')">Practice Test</button>
+        </div>
+
+        <div id="mode-flash">
+          <div class="flashcard" id="flashcard">
+            <div class="tag" id="fcTag">TVM</div>
+            <h3 id="fcFront" style="margin-top:12px"></h3>
+            <p id="fcBack" class="muted hidden"></p>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:12px">
+            <button class="btn outline" id="fcPrev">← Prev</button>
+            <button class="btn" id="fcFlip">Flip</button>
+            <button class="btn outline" id="fcNext">Next →</button>
+          </div>
+        </div>
+
+        <div id="mode-learn" class="hidden">
+          <div class="muted" id="learnStatus"></div>
+          <h3 id="learnPrompt" style="margin-top:8px"></h3>
+          <div id="learnChoices"></div>
+          <div class="msg" id="learnMsg"></div>
+          <button class="btn outline" style="margin-top:10px" onclick="resetLearnQueue()">Restart Learn Queue</button>
+        </div>
+
+        <div id="mode-match" class="hidden">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+            <span class="tag" id="matchTimer">Time: 0.0s</span>
+            <button class="btn outline" onclick="initMatchGame()">Shuffle New Round</button>
+          </div>
+          <div class="match-grid" id="matchGrid"></div>
+          <div class="msg ok" id="matchMsg"></div>
+        </div>
+
+        <div id="mode-test" class="hidden">
+          <div id="testQuestions"></div>
+          <button class="btn" onclick="gradePracticeTest()">Grade Practice Test</button>
+          <div class="msg" id="testMsg"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUANT LAB -->
+    <section id="view-quant" class="view hidden">
+      <div class="grid grid-2" style="margin-bottom:18px">
+        <div class="card">
+          <h3>TVM Compounding Calculator</h3>
+          <div class="grid grid-2">
+            <label>PV: <input type="number" id="tvmPv" value="100"></label>
+            <label>Rate r (%): <input type="number" id="tvmR" value="10"></label>
+            <label>Years n: <input type="number" id="tvmN" value="5"></label>
+            <label>PMT/yr: <input type="number" id="tvmPmt" value="0"></label>
+          </div>
+          <button class="btn" style="margin-top:12px" id="calcTvmBtn">Calculate FV</button>
+          <div class="formula-card" style="margin-top:12px"><div class="formula-eq" id="tvmOut"></div></div>
+        </div>
+        <div class="card">
+          <h3>2-Asset Portfolio Sandbox</h3>
+          <div class="grid grid-3">
+            <label>w₁: <input type="number" id="pW1" value="0.6" step="0.05"></label>
+            <label>E(R₁) %: <input type="number" id="pR1" value="11"></label>
+            <label>σ₁ %: <input type="number" id="pS1" value="16"></label>
+            <label>E(R₂) %: <input type="number" id="pR2" value="5.5"></label>
+            <label>σ₂ %: <input type="number" id="pS2" value="6"></label>
+            <label>ρ: <input type="number" id="pRho" value="0.15" step="0.05"></label>
+          </div>
+          <button class="btn" style="margin-top:12px" id="calcPortBtn">Compute Portfolio</button>
+          <div class="formula-card" style="margin-top:12px"><div class="formula-eq" id="portOut"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROJECTS -->
+    <section id="view-projects" class="view hidden">
+      <div class="card" style="margin-bottom:16px"><h2>Year 5: Applied Capstone Projects (7)</h2></div>
+      <div class="grid grid-2" id="projectsList"></div>
+    </section>
+
+    <!-- GLOSSARY -->
+    <section id="view-glossary" class="view hidden">
+      <div class="card" style="margin-bottom:16px">
+        <h2>Institutional Finance Glossary</h2>
+        <input type="text" id="glossarySearch" placeholder="Search WACC, Duration, VaR, IPS, Fiduciary...">
+      </div>
+      <div class="grid grid-2" id="glossaryList"></div>
+    </section>
+
+    <!-- PROGRESS -->
+    <section id="view-progress" class="view hidden">
+      <div class="card" style="margin-bottom:18px">
+        <h2>Competency Progress</h2>
+        <div id="stageProgressBars"></div>
+        <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+          <button class="btn outline" id="exportBtn">Export JSON</button>
+          <button class="btn danger" id="resetBtn">Reset Progress</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Your Saved Notes</h3>
+        <div id="savedNotesList" class="muted"></div>
+      </div>
+    </section>
+
+    <!-- SOURCES -->
+    <section id="view-sources" class="view hidden">
+      <div class="card">
+        <h2>Trusted Institutional Sources</h2>
+        <p class="muted">Reference curricula, filings, and regulatory frameworks for independent study.</p>
+        <div class="resource-links" style="margin-top:12px">
+          <a class="res-link" href="https://www.cfainstitute.org/" target="_blank" rel="noopener">CFA Institute Research & Learning</a>
+          <a class="res-link" href="https://ocw.mit.edu/" target="_blank" rel="noopener">MIT OpenCourseWare – Finance</a>
+          <a class="res-link" href="https://oyc.yale.edu/economics/econ-252" target="_blank" rel="noopener">Yale – Financial Markets</a>
+          <a class="res-link" href="https://pages.stern.nyu.edu/~adamodar/" target="_blank" rel="noopener">Damodaran Online</a>
+          <a class="res-link" href="https://www.garp.org/" target="_blank" rel="noopener">GARP – FRM</a>
+          <a class="res-link" href="https://www.investor.gov/" target="_blank" rel="noopener">SEC Investor Education</a>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="eli5Backdrop" class="hidden" role="dialog" aria-modal="true" aria-labelledby="eli5Title">
+  <div id="eli5Modal">
+    <div style="display:flex;justify-content:space-between;align-items:start;gap:12px">
+      <div>
+        <span class="tag">10-Year-Old Story Explainer</span>
+        <h3 id="eli5Title" style="margin-top:8px"></h3>
+      </div>
+      <button class="btn outline" id="eli5Close">✕</button>
+    </div>
+    <p id="eli5Simple" style="margin:10px 0 0"></p>
+    <div class="story-box">
+      <span class="story-kind" id="eli5Kind">Fable</span>
+      <p id="eli5Story" style="margin:0"></p>
+    </div>
+  </div>
+</div>
+
+<script>
+const ELI5_STORIES = {
+  tvm:{title:"Time Value of Money",simple:"A dollar today is stronger than a dollar next year because it can work for you while you wait.",kind:"Fable — The Ant & the Grasshopper",story:"In summer, the ant saved grain instead of eating it all. By winter, those seeds multiplied, while the grasshopper had zero."},
+  fcf:{title:"Free Cash Flow",simple:"Paper promises are nice, but real cash in the cookie jar pays the bills.",kind:"Jewish Wisdom — Two Scales",story:"A merchant said: 'IOUs in chalk are not bread on the table.' Accrual profit can look great while cash runs dry."},
+  fisher:{title:"Real Interest Rate",simple:"Only growth above inflation increases what you can actually buy.",kind:"Fairy Tale — The Shrinking Ruler",story:"If your castle grows 9% while the village ground rises 4%, your real gain is about 5%."},
+  fiduciary:{title:"Fiduciary Duty",simple:"Guard someone else's treasure like your own—never skimming a scoop.",kind:"Jewish Parable — The Orchard Keeper",story:"A trusted neighbor kept the brothers' orchard before skimming a single apple for himself."},
+  nim:{title:"Net Interest Margin (NIM)",simple:"Banks borrow cheaply and lend slightly higher to cover risk and operations.",kind:"Fable — The Bridge Toll",story:"A miller kept a small spoonful of flour for maintaining the mill while returning the rest."},
+  derivatives:{title:"Derivatives",simple:"A contract whose value comes from an underlying asset or rate.",kind:"Fairy Tale — The Raincoat Pass",story:"A picnic pass locks in an umbrella price before a sudden rainstorm hits."},
+  pe:{title:"PE, VC, TVPI & DPI",simple:"Private funds lock up cash for years before you harvest real payouts.",kind:"Jewish Story — Honi's Carob Tree",story:"Long-term funds track both growing trees (TVPI) and cash already carried home (DPI)."},
+  dcf:{title:"DCF & Gordon Growth",simple:"Intrinsic value discounts future cash flows back to today.",kind:"Fable — The Goose & the Discount",story:"A golden egg next decade is worth less today than one on your desk right now."},
+  duration:{title:"Duration & Convexity",simple:"Longer-maturity, lower-coupon bonds swing more when rates move.",kind:"Fairy Tale — Jack's Seesaw",story:"A longer seesaw plank magnifies small shifts on the other end."},
+  mpt:{title:"MPT & Sharpe Ratio",simple:"Combining assets with low correlation smooths portfolio swings.",kind:"Fable — Umbrella & Ice Cream",story:"Two siblings selling opposite weather goods kept the household steadier together."},
+  var:{title:"VaR & CVaR",simple:"VaR sets a threshold; CVaR averages the worst tail losses beyond it.",kind:"Jewish Parable — Noah's Drill",story:"Test for normal waves, then stress-test for storms that break the hull."}
+};
+
+const SVG_ART = {
+  santa:`<svg width="64" height="64" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="37" r="14" fill="#fde68a"/><path d="M16 32C16 19 24 11 33 11C43 11 50 19 50 32H16Z" fill="#dc2626"/><rect x="14" y="29" width="38" height="7" rx="3.5" fill="#fff"/><circle cx="51" cy="24" r="5.5" fill="#fff"/><circle cx="27" cy="35" r="2" fill="#0f172a"/><circle cx="37" cy="35" r="2" fill="#0f172a"/><path d="M19 42C20 53 44 53 45 42C41 45 23 45 19 42Z" fill="#fff"/></svg>`,
+  tree:`<svg width="58" height="64" viewBox="0 0 60 64" fill="none"><polygon points="30,7 14,29 46,29" fill="#16a34a"/><polygon points="30,20 11,44 49,44" fill="#15803d"/><rect x="25" y="44" width="10" height="12" rx="2" fill="#7c2d12"/><circle cx="25" cy="26" r="2.8" fill="#facc15"/><circle cx="36" cy="34" r="2.8" fill="#ef4444"/><circle cx="23" cy="40" r="2.8" fill="#38bdf8"/><polygon points="30,2 32,7 37,7 33,10 34,15 30,12 26,15 27,10 23,7 28,7" fill="#facc15"/></svg>`,
+  cane:`<svg width="46" height="64" viewBox="0 0 48 64" fill="none"><path d="M16 56V22C16 12 36 12 36 22" stroke="#fff" stroke-width="8" stroke-linecap="round"/><path d="M16 56V22C16 12 36 12 36 22" stroke="#dc2626" stroke-width="8" stroke-linecap="round" stroke-dasharray="7 7"/></svg>`,
+  flake:`<svg width="34" height="34" viewBox="0 0 36 36" fill="none"><path d="M18 3V33M3 18H33M7 7L29 29M29 7L7 29" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>`,
+  lantern:`<svg width="52" height="64" viewBox="0 0 52 64" fill="none"><line x1="26" y1="2" x2="26" y2="12" stroke="#facc15" stroke-width="3"/><rect x="18" y="11" width="16" height="5" rx="2" fill="#eab308"/><ellipse cx="26" cy="35" rx="18" ry="19" fill="#dc2626"/><ellipse cx="26" cy="35" rx="9" ry="19" fill="#ef4444"/><rect x="18" y="53" width="16" height="5" rx="2" fill="#eab308"/></svg>`,
+  blossom:`<svg width="44" height="44" viewBox="0 0 44 44" fill="none"><circle cx="22" cy="11" r="7" fill="#facc15"/><circle cx="32" cy="19" r="7" fill="#fde047"/><circle cx="28" cy="31" r="7" fill="#facc15"/><circle cx="16" cy="31" r="7" fill="#fde047"/><circle cx="12" cy="19" r="7" fill="#facc15"/><circle cx="22" cy="22" r="5" fill="#dc2626"/></svg>`,
+  envelope:`<svg width="48" height="60" viewBox="0 0 48 60" fill="none"><rect x="8" y="6" width="32" height="48" rx="5" fill="#dc2626" stroke="#facc15" stroke-width="2.5"/><path d="M8 18L24 28L40 18" stroke="#facc15" stroke-width="2.5"/><circle cx="24" cy="36" r="6" fill="#facc15"/></svg>`,
+  flower:`<svg width="44" height="44" viewBox="0 0 44 44" fill="none"><circle cx="22" cy="11" r="7" fill="#fbcfe8"/><circle cx="32" cy="19" r="7" fill="#f472b6"/><circle cx="28" cy="31" r="7" fill="#fbcfe8"/><circle cx="16" cy="31" r="7" fill="#f472b6"/><circle cx="12" cy="19" r="7" fill="#fbcfe8"/><circle cx="22" cy="22" r="5" fill="#facc15"/></svg>`,
+  sun:`<svg width="56" height="56" viewBox="0 0 56 56" fill="none"><circle cx="28" cy="28" r="13" fill="#facc15"/><path d="M28 4V11M28 45V52M4 28H11M45 28H52M11 11L16 16M40 40L45 45M45 11L40 16M16 40L11 45" stroke="#fde047" stroke-width="3.5" stroke-linecap="round"/></svg>`,
+  leaf:`<svg width="44" height="44" viewBox="0 0 44 44" fill="none"><path d="M8 34C8 16 22 8 38 8C38 24 30 36 12 36L8 34Z" fill="#f59e0b"/><path d="M9 35L35 11" stroke="#fef3c7" stroke-width="2.5" stroke-linecap="round"/></svg>`
+};
+
+function detectSeason(date = new Date()){
+  const m = date.getMonth() + 1, d = date.getDate();
+  if (m === 12) return {key:"christmas",label:"Christmas & New Year",title:"Merry Christmas & Happy New Year",sub:"December theme — stay disciplined and compound into the new year.",art:[SVG_ART.santa,SVG_ART.tree,SVG_ART.cane],falling:[SVG_ART.flake,SVG_ART.cane,SVG_ART.tree]};
+  if (m === 1 || (m === 2 && d <= 15)) return {key:"tet",label:"Lunar New Year (Tết)",title:"Happy Lunar New Year",sub:"Automatic Tết theme.",art:[SVG_ART.lantern,SVG_ART.blossom,SVG_ART.envelope],falling:[SVG_ART.blossom,SVG_ART.envelope]};
+  if (m >= 3 && m <= 5) return {key:"spring",label:"Spring Edition",title:"Spring — Finance Learning OS",sub:"Foundational mastery.",art:[SVG_ART.flower],falling:[SVG_ART.flower]};
+  if (m >= 6 && m <= 8) return {key:"summer",label:"Summer Edition",title:"Summer — Finance Learning OS",sub:"Modeling & valuation.",art:[SVG_ART.sun],falling:[SVG_ART.sun]};
+  return {key:"autumn",label:"Autumn Edition",title:"Autumn — Finance Learning OS",sub:"Review & rebalance.",art:[SVG_ART.leaf],falling:[SVG_ART.leaf]};
+}
+
+function applyAutoSeason(){
+  const s = detectSeason();
+  document.body.dataset.season = s.key;
+  seasonLabel.textContent = s.label; seasonTitle.textContent = s.title; seasonSub.textContent = s.sub;
+  seasonArtwork.innerHTML = s.art.join("");
+  ambient-layer.innerHTML = "";
+  for (let i = 0; i < 14; i++){
+    const wrap = document.createElement("div");
+    wrap.className = "falling-svg";
+    wrap.innerHTML = s.falling[i % s.falling.length];
+    wrap.style.left = (Math.random() * 96) + "vw";
+    wrap.style.transform = `scale(${(0.55 + Math.random()*0.45).toFixed(2)})`;
+    wrap.style.animationDuration = (11 + Math.random()*11) + "s";
+    wrap.style.animationDelay = (-Math.random()*14) + "s";
+    document.getElementById("ambient-layer").appendChild(wrap);
+  }
+}
+
+const STAGES = [
+  {id:1,title:"Year 1: Foundations & Accounting",desc:"TVM, probability/statistics, macroeconomics, 3-statement accounting, Excel & ethics."},
+  {id:2,title:"Year 2: Markets, Banking & Alternatives",desc:"Money, bond, equity & FX markets; banking (NIM, Basel); ETFs/endowments; derivatives; PE/VC."},
+  {id:3,title:"Year 3: Valuation & Portfolio Construction",desc:"DCF & multiples, duration/convexity, MPT, factor investing, Sharpe, SAA/TAA & IPS."},
+  {id:4,title:"Year 4: Risk, Wealth & Fiduciary Governance",desc:"Market/credit/liquidity risk, VaR/CVaR, stress testing, behavioral finance & family offices."},
+  {id:5,title:"Year 5: Institutional Capstone Projects",desc:"7 end-to-end projects: equity research, portfolio, IPS, backtest, bank analysis & monitoring."}
+];
+
+const COURSES = [
+  {
+    id:0,stage:1,yearLabel:"Year 1 • Months 1–6",level:"Foundations",
+    title:"Financial Math, Accounting & 3-Statement Analysis",
+    objectives:["Master compounding, discounting, and EAR.","Link Income Statement, Balance Sheet, and Cash Flow Statement.","Calculate FCFF and diagnose earnings quality."],
+    basic:"Every asset price reflects expected future cash flows. Accounting profit uses accrual rules, not necessarily cash.",
+    advanced:"Adjust earnings for non-recurring items, SBC, leases, and ΔNWC; compare CFO against Net Income.",
+    street:"Hard-knocks check: founders love bragging about EBITDA, while lenders and bankruptcy lawyers ask one question—where did the cash go when receivables doubled?",
+    formulas:[
+      {label:"Future Value",eq:`FV = PV × (1 + r)<sup>n</sup>`,note:"PV: present value, r: rate, n: periods"},
+      {label:"Effective Annual Rate",eq:`EAR = <span class="frac"><span>1 + r</span><span>m</span></span><sup>m</sup> − 1`,note:"m: compounding periods/year"},
+      {label:"Free Cash Flow to Firm",eq:`FCFF = EBIT(1 − t) + D&A − CapEx − ΔNWC`,note:"Cash available to debt & equity"}
+    ],
+    eli5Keys:["tvm","fcf"],
+    mindmap:{root:"Foundations",branches:[{title:"TVM",items:["Compounding","EAR"]},{title:"Statements",items:["BS","IS","CFS"]},{title:"Quality",items:["CFO","ΔNWC"]}]},
+    videos:[{label:"MIT OCW 15.401",url:"https://www.youtube.com/results?search_query=MIT+OCW+15.401+Finance+Theory+I"}],
+    articles:[{label:"SEC Statements Guide",url:"https://www.investor.gov/"}],
+    exercise:{prompt:"$200k at 10% for 2 years → FV ($k)?",answer:242,tol:1},
+    quizzes:[
+      {q:"Actual cash inflows/outflows?",options:["Balance Sheet","Income Statement","Cash Flow Statement"],correct:2,why:"CFS tracks cash."},
+      {q:"Net income up while CFO drops → check:",options:["Logo","ΔNWC & revenue quality","Yield"],correct:1,why:"Working capital distortion."},
+      {q:"Higher m (same APR) → EAR:",options:["Rises","Falls","Same"],correct:0,why:"More compounding."}
+    ],
+    project:"Build a 5-year 3-statement & FCFF model."
+  },
+  {
+    id:1,stage:1,yearLabel:"Year 1 • Months 7–12",level:"Foundations",
+    title:"Macroeconomics, Credit Cycles & Professional Ethics",
+    objectives:["Link policy rates and yield curves to assets.","Understand credit cycles.","Apply CFA Code of Ethics."],
+    basic:"Central bank rates anchor discount rates; ethics puts client interests first.",
+    advanced:"Track 10Y–2Y spreads, HY–IG spreads, real yields, and fiduciary disclosures.",
+    street:"Hard-knocks check: most blowups happen right after a long stretch of 'easy money' when everyone forgets how credit cycles turn.",
+    formulas:[{label:"Fisher Relation",eq:`1 + i = (1 + r)(1 + π<sup>e</sup>)`,note:"Approx: real rate r ≈ i − π"}],
+    eli5Keys:["fisher","fiduciary"],
+    mindmap:{root:"Macro & Ethics",branches:[{title:"Rates",items:["CPI","Policy"]},{title:"Credit",items:["Spreads"]},{title:"Ethics",items:["Fiduciary"]}]},
+    videos:[{label:"Yale Financial Markets",url:"https://www.youtube.com/results?search_query=Yale+Financial+Markets+Robert+Shiller"}],
+    articles:[{label:"CFA Code of Ethics",url:"https://www.cfainstitute.org/"}],
+    exercise:{prompt:"i = 9%, π = 4% → r ≈ ?",answer:5,tol:0.5},
+    quizzes:[
+      {q:"Wider credit spread signals:",options:["Lower risk","Higher stress","Zero CPI"],correct:1,why:"Risk repricing."},
+      {q:"Client-first mandate:",options:["Broker","Fiduciary","Ads"],correct:1,why:"Fiduciary duty."},
+      {q:"i=7%, π=3% → r≈",options:["10%","4%","2%"],correct:1,why:"7 - 3 = 4."}
+    ],
+    project:"Create a 1-page Macro Dashboard."
+  },
+  {
+    id:2,stage:2,yearLabel:"Year 2 • Months 1–6",level:"Markets",
+    title:"Capital Markets, Commercial Banking & Derivatives",
+    objectives:["Compare money, bond, equity & FX markets.","Analyze bank NIM, CASA & NPL.","Understand futures, options & swaps."],
+    basic:"Banks earn NIM between funding and lending; derivatives hedge or transfer risk.",
+    advanced:"Manage ALM duration mismatch, LCR, CET1 capital, and put-call parity.",
+    street:"Hard-knocks check: leverage looks brilliant in calm markets and turns a 5% asset dip into a solvency crisis.",
+    formulas:[
+      {label:"Net Interest Margin",eq:`NIM = <span class="frac"><span>Interest Income − Interest Expense</span><span>Avg. Earning Assets</span></span>`,note:"Core bank spread"},
+      {label:"Put-Call Parity",eq:`C + PV(K) = P + S<sub>0</sub>`,note:"No-arbitrage link"}
+    ],
+    eli5Keys:["nim","derivatives"],
+    mindmap:{root:"Markets & Banking",branches:[{title:"Banks",items:["NIM","CASA","CET1"]},{title:"Derivatives",items:["Futures","Options","Swaps"]}]},
+    videos:[{label:"MIT OCW Derivatives",url:"https://www.youtube.com/results?search_query=MIT+OCW+options+derivatives+finance"}],
+    articles:[{label:"BIS Basel III",url:"https://www.bis.org/bcbs/basel3.htm"}],
+    exercise:{prompt:"Income 80, expense 50, assets 1000 → NIM (%)?",answer:3,tol:0.2},
+    quizzes:[
+      {q:"Right, not obligation:",options:["Futures","Options","Forward"],correct:1,why:"Options."},
+      {q:"Low funding cost driver:",options:["High CASA","Zero reserves","Mismatch"],correct:0,why:"CASA."},
+      {q:"Parity bond leg:",options:["PV(K)","Future","CPI"],correct:0,why:"Discounted strike."}
+    ],
+    project:"Compare NIM, CASA, NPL & CET1 of 2 banks."
+  },
+  {
+    id:3,stage:2,yearLabel:"Year 2 • Months 7–12",level:"Markets",
+    title:"Funds, Endowments & Alternative Investments",
+    objectives:["Compare ETFs, mutual funds & endowments.","Evaluate PE/VC liquidity, TVPI & DPI.","Understand the Yale Endowment Model."],
+    basic:"ETFs are liquid; PE/VC and real estate lock up capital longer.",
+    advanced:"Endowments harvest illiquidity premiums and track TVPI and DPI.",
+    street:"Hard-knocks check: 'marks' on private assets can stay flat while public markets crash—never confuse stale pricing with zero risk.",
+    formulas:[
+      {label:"Fund NAV / Share",eq:`NAV = <span class="frac"><span>Assets − Liabilities</span><span>Shares</span></span>`,note:"Mark-to-market value"},
+      {label:"Total Value Multiple",eq:`TVPI = <span class="frac"><span>Distributions + Residual</span><span>Paid-In</span></span>`,note:"DPI = cash distributed only"}
+    ],
+    eli5Keys:["pe"],
+    mindmap:{root:"Funds & Alts",branches:[{title:"Public",items:["ETFs","NAV"]},{title:"Private",items:["PE/VC","TVPI/DPI"]}]},
+    videos:[{label:"Yale Endowment Model",url:"https://www.youtube.com/results?search_query=David+Swensen+Yale+Endowment+Model+lecture"}],
+    articles:[{label:"Yale Investments",url:"https://investments.yale.edu/"}],
+    exercise:{prompt:"Assets 500, debt 20, 24 shares → NAV?",answer:20,tol:0.5},
+    quizzes:[
+      {q:"PE/VC risk:",options:["Illiquidity","No fees","Fixed coupon"],correct:0,why:"Lockups."},
+      {q:"Realized cash metric:",options:["IRR","DPI","NAV"],correct:1,why:"DPI."},
+      {q:"Endowment edge:",options:["No costs","Horizon","No risk"],correct:1,why:"Long horizon."}
+    ],
+    project:"Compare ETFs, mutual funds, REITs & PE."
+  },
+  {
+    id:4,stage:3,yearLabel:"Year 3 • Months 1–6",level:"Investing",
+    title:"Equity Valuation, Corporate Finance & Fixed Income",
+    objectives:["Build DCF and multiples valuations.","Compute WACC.","Measure bond Duration & Convexity."],
+    basic:"Intrinsic value discounts cash flows; bond prices move inversely to yields.",
+    advanced:"Triangulate Bear/Base/Bull DCF with EV/EBITDA and convexity.",
+    street:"Hard-knocks check: a DCF can justify any price if you let someone pick the terminal growth rate and discount rate.",
+    formulas:[
+      {label:"Gordon Growth",eq:`P<sub>0</sub> = <span class="frac"><span>D<sub>1</sub></span><span>r − g</span></span>`,note:"Requires r > g"},
+      {label:"Price Change Approx.",eq:`<span class="frac"><span>ΔP</span><span>P</span></span> ≈ −ModDur·Δy + ½·C·(Δy)<sup>2</sup>`,note:"Duration + Convexity"}
+    ],
+    eli5Keys:["dcf","duration"],
+    mindmap:{root:"Valuation",branches:[{title:"Equity",items:["DCF","WACC","EV/EBITDA"]},{title:"Bonds",items:["Duration","Convexity"]}]},
+    videos:[{label:"Damodaran Valuation",url:"https://www.youtube.com/results?search_query=Damodaran+Valuation+course+NYU+Stern"}],
+    articles:[{label:"Damodaran Online",url:"https://pages.stern.nyu.edu/~adamodar/"}],
+    exercise:{prompt:"D₁=6, r=11%, g=5% → P₀?",answer:100,tol:1},
+    quizzes:[
+      {q:"Rates up → bonds:",options:["Up","Down","Flat"],correct:1,why:"Inverse discounting."},
+      {q:"Terminal g limit:",options:["GDP cap","Zero tax","No risk"],correct:0,why:"Economic cap."},
+      {q:"Debt-neutral multiple:",options:["P/S","EV/EBITDA","Yield"],correct:1,why:"Enterprise Value."}
+    ],
+    project:"3-scenario DCF + multiples valuation."
+  },
+  {
+    id:5,stage:3,yearLabel:"Year 3 • Months 7–12",level:"Investing",
+    title:"Asset Allocation, MPT, Factor Investing & IPS",
+    objectives:["Use MPT & correlation.","Distinguish SAA, TAA & rebalancing.","Draft an IPS."],
+    basic:"Asset allocation drives most variance; low correlation lowers swings.",
+    advanced:"Combine factor tilts with strict IPS bands and disciplined rebalancing.",
+    street:"Hard-knocks check: the hardest part of rebalancing is selling what everyone loves and buying what feels uncomfortable.",
+    formulas:[
+      {label:"Expected Return",eq:`E(R<sub>p</sub>) = ∑ w<sub>i</sub> · E(R<sub>i</sub>)`,note:"Weighted asset return"},
+      {label:"Sharpe Ratio",eq:`Sharpe = <span class="frac"><span>R<sub>p</sub> − R<sub>f</sub></span><span>σ<sub>p</sub></span></span>`,note:"Return per unit of volatility"}
+    ],
+    eli5Keys:["mpt"],
+    mindmap:{root:"Portfolio",branches:[{title:"MPT",items:["ρ < 1","Frontier"]},{title:"IPS",items:["SAA/TAA","Rebalance"]}]},
+    videos:[{label:"MIT OCW MPT",url:"https://www.youtube.com/results?search_query=MIT+OCW+Modern+Portfolio+Theory+CAPM"}],
+    articles:[{label:"CFA Portfolio Mgmt",url:"https://www.cfainstitute.org/"}],
+    exercise:{prompt:"Rₚ=12%, R_f=4%, σ=16% → Sharpe?",answer:0.5,tol:0.05},
+    quizzes:[
+      {q:"Fund charter:",options:["Term sheet","IPS","Ad"],correct:1,why:"IPS."},
+      {q:"Diversification boost:",options:["ρ=+1","Low/neg ρ","Same asset"],correct:1,why:"Offsets swings."},
+      {q:"Sharpe ratio:",options:["Dollars","Risk-adj return","Tax"],correct:1,why:"Efficiency."}
+    ],
+    project:"Write a 2-page scholarship endowment IPS."
+  },
+  {
+    id:6,stage:4,yearLabel:"Year 4 • Months 1–12",level:"Risk & Wealth",
+    title:"Risk Management, Behavioral Finance & Wealth Planning",
+    objectives:["Quantify Market, Credit & Liquidity risk.","Spot behavioral biases.","Structure Family Office governance."],
+    basic:"Surviving drawdowns matters as much as upside; biases hurt timing.",
+    advanced:"Pair VaR with CVaR, crisis stress tests, and liquidity tiering.",
+    street:"Hard-knocks check: position sizing and liquidity buffers—not clever forecasts—decide whether you stay in the game.",
+    formulas:[
+      {label:"Parametric VaR",eq:`VaR ≈ −(μ − z · σ)`,note:"Loss threshold at z-score"},
+      {label:"Conditional VaR",eq:`CVaR = E[Loss | Loss &gt; VaR]`,note:"Average tail severity"}
+    ],
+    eli5Keys:["var","fiduciary"],
+    mindmap:{root:"Risk & Wealth",branches:[{title:"Metrics",items:["VaR","CVaR","Stress"]},{title:"Wealth",items:["Family Office","Fiduciary"]}]},
+    videos:[{label:"VaR & CVaR",url:"https://www.youtube.com/results?search_query=VaR+and+CVaR+expected+shortfall+explained"}],
+    articles:[{label:"GARP FRM",url:"https://www.garp.org/"}],
+    exercise:{prompt:"μ≈0, z=1.65, σ=12% → VaR (%)?",answer:19.8,tol:0.6},
+    quizzes:[
+      {q:"VaR gap:",options:["Hard math","Tail severity","Cash only"],correct:1,why:"Need CVaR."},
+      {q:"Holding losers:",options:["Loss aversion","Indexing","Arbitrage"],correct:0,why:"Disposition effect."},
+      {q:"Crisis correlations:",options:["Zero","Spike to +1","Negative"],correct:1,why:"Contagion."}
+    ],
+    project:"Stress-test 3 risk-profile portfolios."
+  }
+];
+
+const PROJECTS = [
+  {id:"p1",title:"1. Equity Research Initiation Report",checks:["Business model & moat","Cash flow & debt check","3-scenario DCF + multiples"]},
+  {id:"p2",title:"2. Multi-Asset Portfolio (5–10 Assets)",checks:["Select 5–10 assets","Role per asset","Weights, fees & risk"]},
+  {id:"p3",title:"3. Investment Policy Statement (IPS)",checks:["Goals & liquidity","Drawdown & rebalance bands","Governance cadence"]},
+  {id:"p4",title:"4. Strategy Backtest Report",checks:["Entry/exit rules","Avoid look-ahead bias","CAGR, Max DD & Sharpe"]},
+  {id:"p5",title:"5. Commercial Bank Analysis",checks:["NIM & CASA","NPL & CET1","Concentration risk"]},
+  {id:"p6",title:"6. Three Risk-Profile Portfolios",checks:["Conservative","Balanced","Growth"]},
+  {id:"p7",title:"7. Monthly Portfolio Attribution Log",checks:["NAV & cash flows","Benchmark comparison","Decision log"]}
+];
+
+const GLOSSARY = [
+  {term:"Asset Allocation",key:"mpt",def:"Capital distribution across asset classes."},
+  {term:"WACC",key:"dcf",def:"Blended required return for debt and equity."},
+  {term:"Duration & Convexity",key:"duration",def:"Bond price sensitivity to rate changes."},
+  {term:"Sharpe Ratio",key:"mpt",def:"Excess return divided by volatility."},
+  {term:"IPS",key:"mpt",def:"Charter for goals, constraints, and rebalancing."},
+  {term:"VaR & CVaR",key:"var",def:"Threshold loss and average tail loss."},
+  {term:"Fiduciary Duty",key:"fiduciary",def:"Client-first legal and ethical duty."},
+  {term:"TVPI & DPI",key:"pe",def:"Total value and realized cash multiples."}
+];
+
+const FLASHCARDS = [
+  {tag:"TVM",front:"Future Value (FV)",back:"PV × (1 + r)^n"},
+  {tag:"Valuation",front:"Gordon Growth",back:"D₁ / (r − g)"},
+  {tag:"Portfolio",front:"Sharpe Ratio",back:"(Rₚ − R_f) / σₚ"},
+  {tag:"Banking",front:"NIM",back:"(Interest Income − Interest Expense) / Avg. Earning Assets"},
+  {tag:"Risk",front:"CVaR",back:"Average loss beyond VaR threshold"}
+];
+
+const MATCH_PAIRS = [
+  {id:"m1",a:"WACC",b:"Blended debt & equity discount rate"},
+  {id:"m2",a:"Duration",b:"Bond price sensitivity to yields"},
+  {id:"m3",a:"DPI",b:"Realized cash returned to LPs"},
+  {id:"m4",a:"IPS",b:"Charter for risk & rebalancing"},
+  {id:"m5",a:"CVaR",b:"Expected tail loss beyond VaR"},
+  {id:"m6",a:"Fiduciary Duty",b:"Client-first legal & ethical rule"}
+];
+
+const KEY = "finance_learning_os_en_v6";
+let state = Object.assign({completedCourses:[],quizScores:{},notes:{},projectChecks:{}},JSON.parse(localStorage.getItem(KEY)||"{}"));
+function saveState(){localStorage.setItem(KEY,JSON.stringify(state));renderAll();}
+
+function openEli5(key){
+  const item = ELI5_STORIES[key]; if (!item) return;
+  eli5Title.textContent = item.title; eli5Simple.textContent = item.simple;
+  eli5Kind.textContent = item.kind; eli5Story.textContent = item.story;
+  eli5Backdrop.classList.remove("hidden");
+}
+function closeEli5(){eli5Backdrop.classList.add("hidden");}
+
+function switchView(name){
+  document.querySelectorAll(".view").forEach(v=>v.classList.add("hidden"));
+  document.getElementById("view-"+name).classList.remove("hidden");
+  document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===name));
+}
+function countProj(){return PROJECTS.filter(p=>p.checks.every((_,i)=>(state.projectChecks[p.id]||[]).includes(i))).length;}
+
+function renderDashboard(){
+  const cDone = state.completedCourses.length, pDone = countProj(), scores = Object.values(state.quizScores);
+  kpiCourses.textContent = `${cDone} / ${COURSES.length}`;
+  kpiProjects.textContent = `${pDone} / ${PROJECTS.length}`;
+  kpiQuiz.textContent = scores.length ? Math.round(scores.reduce((a,b)=>a+b,0)/scores.length)+"%" : "—";
+  kpiNotes.textContent = String(Object.values(state.notes).filter(v=>v&&v.trim()).length);
+  const pct = Math.round(((cDone+pDone)/(COURSES.length+PROJECTS.length))*100);
+  sidePct.textContent = pct+"%"; sideBar.style.width = pct+"%";
+  sideStats.textContent = `${cDone}/${COURSES.length} modules • ${pDone}/${PROJECTS.length} projects`;
+  roadmapGrid.innerHTML = STAGES.map(s=>`<div class="card" style="box-shadow:none;background:var(--surface-2)"><span class="tag">${s.title}</span><p class="muted" style="margin:8px 0 12px">${s.desc}</p><button class="btn outline" onclick="${s.id===5?"switchView('projects')":`openStage(${s.id})`}">${s.id===5?"Open Projects":"Explore Modules"}</button></div>`).join("");
+}
+function openStage(id){stageFilter.value=String(id);renderCourses();switchView("courses");}
+
+function renderCourses(){
+  const f = stageFilter.value;
+  coursesList.innerHTML = COURSES.filter(c=>f==="all"||String(c.stage)===f).map(c=>{
+    const done = state.completedCourses.includes(c.id);
+    return `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span class="tag">${c.yearLabel}</span><span class="tag ${done?"done":""}">${done?"Mastered":"In Progress"}</span></div><h3 style="margin-top:10px">${c.id+1}. ${c.title}</h3><p class="muted">${c.objectives[0]}</p><button class="btn" onclick="openLesson(${c.id})">Open Lesson</button></div>`;
+  }).join("");
+}
+
+let activeLessonId=0, activeTab="depth", showAllTabs=false;
+function renderFormulaCards(c){
+  return `<div class="formula-grid">${c.formulas.map(f=>`<div class="formula-card"><div class="formula-label">${f.label}</div><div class="formula-eq">${f.eq}</div><div class="formula-note">${f.note}</div></div>`).join("")}</div>`;
+}
+
+function renderLessonPanels(c){
+  const show = t => showAllTabs || activeTab === t;
+  const chips = (c.eli5Keys||[]).map(k=>`<button type="button" class="eli5-chip" onclick="openEli5('${k}')">📖 Story: ${ELI5_STORIES[k].title}</button>`).join("");
+  return `
+    <div class="${show("obj")?"":"hidden"}"><h4>1. Learning Objectives</h4><ul>${c.objectives.map(o=>`<li>${o}</li>`).join("")}</ul></div>
+    <div class="${show("depth")?"":"hidden"}">
+      <h4>2. Core vs. Institutional Depth & Formulas</h4>
+      <div class="depth-grid"><div class="depth-box core"><strong>Core Foundations</strong><p>${c.basic}</p></div><div class="depth-box adv"><strong>Institutional Depth</strong><p>${c.advanced}</p></div></div>
+      ${renderFormulaCards(c)}
+      <div class="street-box"><small>Street-Smart Reality Check</small><p style="margin:6px 0 0">${c.street}</p></div>
+      <div class="eli5-chips">${chips}</div>
+    </div>
+    <div class="${show("map")?"":"hidden"}"><h4>3. Concept Mind Map</h4><div class="mindmap"><div class="mm-root">${c.mindmap.root}</div><div class="mm-stem"></div><div class="mm-branches">${c.mindmap.branches.map(b=>`<div class="mm-node"><strong>${b.title}</strong><ul>${b.items.map(it=>`<li>${it}</li>`).join("")}</ul></div>`).join("")}</div></div></div>
+    <div class="${show("res")?"":"hidden"}"><h4>4. Videos & Articles</h4><div class="resource-links">${c.videos.map(v=>`<a class="res-link" href="${v.url}" target="_blank" rel="noopener">▶ ${v.label}</a>`).join("")}${c.articles.map(a=>`<a class="res-link" href="${a.url}" target="_blank" rel="noopener">📄 ${a.label}</a>`).join("")}</div></div>
+    <div class="${show("ex")?"":"hidden"}"><h4>5. Quantitative Exercise</h4><p>${c.exercise.prompt}</p><div style="display:flex;gap:8px;flex-wrap:wrap"><input type="number" id="exInput" step="any"><button class="btn outline" onclick="checkEx(${c.id})">Check Answer</button></div><div class="msg" id="exMsg"></div></div>
+    <div class="${show("quiz")?"":"hidden"}"><h4>6. Review Quiz</h4>${c.quizzes.map((qz,qi)=>`<div style="margin-bottom:14px"><p><strong>Q${qi+1}:</strong> ${qz.q}</p>${qz.options.map((o,oi)=>`<label class="option"><input type="radio" name="qz_${qi}" value="${oi}"> ${o}</label>`).join("")}</div>`).join("")}<button class="btn" onclick="submitQz(${c.id})">Submit Quiz</button><div class="msg" id="qzMsg"></div></div>
+    <div class="${show("proj")?"":"hidden"}"><h4>7. Applied Mini-Project</h4><p>${c.project}</p></div>
+    <div class="${show("notes")?"":"hidden"}"><h4>Personal Study Notes</h4><textarea id="noteInput">${state.notes[c.id]||""}</textarea><button class="btn ok" style="margin-top:8px" onclick="saveNote(${c.id})">Save Notes</button><span class="msg ok" id="noteMsg" style="margin-left:8px"></span></div>
+  `;
+}
+function setLessonTab(tab){showAllTabs=false;activeTab=tab;document.querySelectorAll(".tab-btn[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));showAllBtn.classList.remove("active");lessonPanels.innerHTML=renderLessonPanels(COURSES[activeLessonId]);}
+function toggleShowAll(){showAllTabs=!showAllTabs;document.querySelectorAll(".tab-btn[data-tab]").forEach(b=>b.classList.toggle("active",!showAllTabs&&b.dataset.tab===activeTab));showAllBtn.classList.toggle("active",showAllTabs);lessonPanels.innerHTML=renderLessonPanels(COURSES[activeLessonId]);}
+function openLesson(id){
+  activeLessonId=id;activeTab="depth";showAllTabs=false;const c=COURSES[id];
+  const tabs=[["obj","1. Objectives"],["depth","2. Depth & Formulas"],["map","3. Mind Map"],["res","4. Videos & Reads"],["ex","5. Quant"],["quiz","6. Quiz"],["proj","7. Project"],["notes","Notes"]];
+  lessonContainer.innerHTML=`<span class="tag">${c.yearLabel} • ${c.level}</span><h2 style="margin-top:8px">${c.title}</h2><div class="lesson-tabs">${tabs.map(([k,l])=>`<button type="button" class="tab-btn ${k===activeTab?"active":""}" data-tab="${k}" onclick="setLessonTab('${k}')">${l}</button>`).join("")}<button type="button" class="tab-btn" id="showAllBtn" onclick="toggleShowAll()">Show All</button></div><div id="lessonPanels">${renderLessonPanels(c)}</div>`;
+  switchView("lesson");
+}
+
+function checkEx(id){const ex=COURSES[id].exercise,v=parseFloat(exInput.value),ok=!Number.isNaN(v)&&Math.abs(v-ex.answer)<=ex.tol;exMsg.textContent=ok?`Correct (${ex.answer})`:`Try again (~${ex.answer})`;exMsg.className="msg "+(ok?"ok":"bad");}
+function submitQz(id){const qs=COURSES[id].quizzes;let okCount=0,notes=[];for(let i=0;i<qs.length;i++){const s=document.querySelector(`input[name="qz_${i}"]:checked`);if(!s){qzMsg.textContent=`Answer Q${i+1}.`;qzMsg.className="msg bad";return;}if(+s.value===qs[i].correct)okCount++;else notes.push(`Q${i+1}: ${qs[i].why}`);}const score=Math.round(okCount/qs.length*100);state.quizScores[id]=score;if(score>=67&&!state.completedCourses.includes(id))state.completedCourses.push(id);qzMsg.textContent=`Score: ${okCount}/${qs.length} (${score}%). ${notes.join(" | ")}`;qzMsg.className="msg "+(score>=67?"ok":"bad");saveState();}
+function saveNote(id){state.notes[id]=noteInput.value;saveState();noteMsg.textContent="Saved!";}
+
+function renderProjects(){projectsList.innerHTML=PROJECTS.map(p=>{const arr=state.projectChecks[p.id]||[];const done=p.checks.every((_,i)=>arr.includes(i));return `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><h3>${p.title}</h3><span class="tag ${done?"done":""}">${done?"Completed":"In Progress"}</span></div>${p.checks.map((ch,i)=>`<label class="check-item"><input type="checkbox" ${arr.includes(i)?"checked":""} onchange="toggleP('${p.id}',${i})"><span>${ch}</span></label>`).join("")}</div>`;}).join("");}
+function toggleP(pid,i){const a=state.projectChecks[pid]||[];const k=a.indexOf(i);k>=0?a.splice(k,1):a.push(i);state.projectChecks[pid]=a;saveState();}
+function renderGlossary(){const q=(glossarySearch.value||"").toLowerCase();glossaryList.innerHTML=GLOSSARY.filter(g=>g.term.toLowerCase().includes(q)||g.def.toLowerCase().includes(q)).map(g=>`<div class="card"><h3><button type="button" class="eli5-link" onclick="openEli5('${g.key}')">${g.term}</button></h3><p class="muted">${g.def}</p></div>`).join("");}
+function renderProgress(){stageProgressBars.innerHTML=STAGES.slice(0,4).map(s=>{const cs=COURSES.filter(c=>c.stage===s.id),d=cs.filter(c=>state.completedCourses.includes(c.id)).length,p=Math.round(d/cs.length*100);return `<div style="margin:10px 0"><div style="display:flex;justify-content:space-between"><span>${s.title}</span><strong>${d}/${cs.length} (${p}%)</strong></div><div class="progress-bar"><i style="width:${p}%"></i></div></div>`;}).join("");const ns=Object.entries(state.notes).filter(([,v])=>v&&v.trim());savedNotesList.innerHTML=ns.length?ns.map(([k,v])=>`<div class="card" style="box-shadow:none;background:var(--surface-2);margin:8px 0"><strong>${COURSES[k]?.title}</strong><p style="margin:6px 0 0">${v}</p></div>`).join(""):"No saved notes yet.";}
+
+/* Quizlet Study Modes */
+let fc=0,flip=false;
+function renderFC(){const x=FLASHCARDS[fc];fcTag.textContent=x.tag;fcFront.textContent=x.front;fcBack.textContent=x.back;fcBack.classList.toggle("hidden",!flip);}
+
+let learnQueue=[];
+function resetLearnQueue(){learnQueue=COURSES.flatMap((c,ci)=>c.quizzes.map((q,qi)=>({ci,qi,...q})));renderLearnCard();}
+function renderLearnCard(){
+  if (!learnQueue.length){learnStatus.textContent="Queue cleared!";learnPrompt.textContent="You answered every card in this cycle.";learnChoices.innerHTML="";return;}
+  const item=learnQueue[0];
+  learnStatus.textContent=`Remaining in queue: ${learnQueue.length} • ${COURSES[item.ci].title}`;
+  learnPrompt.textContent=item.q;
+  learnMsg.textContent="";
+  learnChoices.innerHTML=item.options.map((o,i)=>`<button type="button" class="option" style="width:100%" onclick="answerLearn(${i})">${o}</button>`).join("");
+}
+function answerLearn(i){
+  const item=learnQueue.shift();
+  if (i===item.correct){learnMsg.textContent="Nice! Removed from queue.";learnMsg.className="msg ok";}
+  else {learnQueue.push(item);learnMsg.textContent="Missed — moved to back for spaced repetition: "+item.why;learnMsg.className="msg bad";}
+  setTimeout(renderLearnCard,500);
+}
+
+let matchSel=null,matchedCount=0,matchStart=0,matchInterval=null;
+function initMatchGame(){
+  clearInterval(matchInterval);matchSel=null;matchedCount=0;matchMsg.textContent="";
+  const tiles=[];
+  MATCH_PAIRS.forEach(p=>{tiles.push({id:p.id,side:"a",text:p.a});tiles.push({id:p.id,side:"b",text:p.b});});
+  tiles.sort(()=>Math.random()-.5);
+  matchStart=performance.now();
+  matchInterval=setInterval(()=>{matchTimer.textContent=`Time: ${((performance.now()-matchStart)/1000).toFixed(1)}s`;},100);
+  matchGrid.innerHTML=tiles.map(t=>`<button type="button" class="match-tile" data-id="${t.id}" data-side="${t.side}" onclick="clickMatch(this)">${t.text}</button>`).join("");
+}
+function clickMatch(el){
+  if (el.classList.contains("matched")) return;
+  if (!matchSel){matchSel=el;el.classList.add("selected");return;}
+  if (matchSel===el){el.classList.remove("selected");matchSel=null;return;}
+  if (matchSel.dataset.id===el.dataset.id && matchSel.dataset.side!==el.dataset.side){
+    matchSel.classList.remove("selected");matchSel.classList.add("matched");el.classList.add("matched");
+    matchedCount++;matchSel=null;
+    if (matchedCount===MATCH_PAIRS.length){clearInterval(matchInterval);matchMsg.textContent=`Cleared in ${((performance.now()-matchStart)/1000).toFixed(1)}s!`;}
+  } else {
+    const prev=matchSel;prev.classList.add("wrong");el.classList.add("wrong");matchSel=null;
+    setTimeout(()=>{prev.classList.remove("selected","wrong");el.classList.remove("wrong");},450);
+  }
+}
+
+function renderPracticeTest(){
+  const pool=COURSES.map((c,ci)=>({ci,...c.quizzes[0]}));
+  testQuestions.innerHTML=pool.map((q,i)=>`<div style="margin-bottom:14px"><p><strong>${i+1}. ${q.q}</strong></p>${q.options.map((o,oi)=>`<label class="option"><input type="radio" name="pt_${i}" value="${oi}"> ${o}</label>`).join("")}</div>`).join("");
+}
+function gradePracticeTest(){
+  const pool=COURSES.map(c=>c.quizzes[0]);let ok=0;
+  pool.forEach((q,i)=>{const s=document.querySelector(`input[name="pt_${i}"]:checked`);if(s&&+s.value===q.correct)ok++;});
+  testMsg.textContent=`Practice Test Score: ${ok} / ${pool.length} (${Math.round(ok/pool.length*100)}%)`;
+  testMsg.className="msg ok";
+}
+
+function setStudyMode(mode){
+  document.querySelectorAll(".mode-bar .tab-btn").forEach(b=>b.classList.toggle("active",b.dataset.mode===mode));
+  ["flash","learn","match","test"].forEach(m=>document.getElementById("mode-"+m).classList.toggle("hidden",m!==mode));
+  if (mode==="match") initMatchGame();
+  if (mode==="test") renderPracticeTest();
+}
+
+function calcTvm(){const pv=+tvmPv.value||0,r=(+tvmR.value||0)/100,n=+tvmN.value||0,pmt=+tvmPmt.value||0;const fv=pv*(1+r)**n+(r?pmt*(((1+r)**n-1)/r):pmt*n);tvmOut.textContent=`FV ≈ ${fv.toFixed(2)}`;}
+function calcPort(){const w1=Math.min(1,Math.max(0,+pW1.value||0)),w2=1-w1,r1=(+pR1.value||0)/100,r2=(+pR2.value||0)/100,s1=(+pS1.value||0)/100,s2=(+pS2.value||0)/100,rho=+pRho.value||0;portOut.textContent=`E(Rₚ) = ${((w1*r1+w2*r2)*100).toFixed(2)}%   |   σₚ = ${(Math.sqrt((w1*s1)**2+(w2*s2)**2+2*w1*w2*rho*s1*s2)*100).toFixed(2)}%`;}
+function renderAll(){applyAutoSeason();renderDashboard();renderCourses();renderProjects();renderGlossary();renderProgress();renderFC();}
+
+document.querySelectorAll("#nav button").forEach(b=>b.addEventListener("click",()=>switchView(b.dataset.view)));
+menuBtn.addEventListener("click",()=>sidebar.classList.toggle("hidden"));
+backToCourses.addEventListener("click",()=>switchView("courses"));
+stageFilter.addEventListener("change",renderCourses);
+glossarySearch.addEventListener("input",renderGlossary);
+eli5Close.addEventListener("click",closeEli5);
+eli5Backdrop.addEventListener("click",e=>{if(e.target.id==="eli5Backdrop")closeEli5();});
+flashcard.addEventListener("click",()=>{flip=!flip;renderFC();});
+fcFlip.addEventListener("click",()=>{flip=!flip;renderFC();});
+fcPrev.addEventListener("click",()=>{fc=(fc-1+FLASHCARDS.length)%FLASHCARDS.length;flip=false;renderFC();});
+fcNext.addEventListener("click",()=>{fc=(fc+1)%FLASHCARDS.length;flip=false;renderFC();});
+calcTvmBtn.addEventListener("click",calcTvm);
+calcPortBtn.addEventListener("click",calcPort);
+exportBtn.addEventListener("click",()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:"application/json"}));a.download="finance-learning-os-progress.json";a.click();});
+resetBtn.addEventListener("click",()=>{if(confirm("Reset all progress?")){state={completedCourses:[],quizScores:{},notes:{},projectChecks:{}};saveState();}});
+
+resetLearnQueue();calcTvm();calcPort();renderAll();
+</script>
+</body>
+</html>
